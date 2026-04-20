@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router';
 import { motion, type MotionProps } from 'motion/react';
-import { Mail, Smartphone, Globe, ShieldCheck, ArrowRight, Lock, Building2, Zap } from 'lucide-react';
+import { Mail, Smartphone, Globe, ShieldCheck, ArrowRight, Lock, Building2, Zap, Shield, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -134,6 +134,72 @@ function LandingPage() {
                             </motion.div>
                         );
                     })}
+                </motion.div>
+            </section>
+
+            {/* Explore section */}
+            <section>
+                <motion.h2
+                    className="mb-8 text-center text-2xl font-semibold"
+                    {...(variants.fadeInView as MotionProps)}
+                >
+                    Explore the playground
+                </motion.h2>
+                <motion.div
+                    className="grid gap-6 sm:grid-cols-2"
+                    {...(variants.cardContainerInView as MotionProps)}
+                >
+                    <motion.div {...(variants.cardItem as MotionProps)}>
+                        <Card className="h-full transition-shadow hover:shadow-md">
+                            <CardHeader className="pb-3">
+                                <div className="mb-3 inline-flex rounded-lg bg-primary/10 p-2.5">
+                                    <Shield className="h-5 w-5 text-primary" />
+                                </div>
+                                <div className="flex items-start justify-between gap-2">
+                                    <CardTitle className="text-base">Security Center</CardTitle>
+                                    <Badge variant="secondary" className="shrink-0 text-xs">Auth required</Badge>
+                                </div>
+                            </CardHeader>
+                            <CardContent>
+                                <CardDescription className="text-sm leading-relaxed">
+                                    Change your password with live strength feedback, review and revoke active
+                                    sessions, and permanently delete your account — all on one page.
+                                </CardDescription>
+                                <Button asChild variant="outline" size="sm" className="mt-4 gap-2">
+                                    <Link to="/security">
+                                        Open Security Center
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    </motion.div>
+
+                    <motion.div {...(variants.cardItem as MotionProps)}>
+                        <Card className="h-full transition-shadow hover:shadow-md">
+                            <CardHeader className="pb-3">
+                                <div className="mb-3 inline-flex rounded-lg bg-primary/10 p-2.5">
+                                    <Layers className="h-5 w-5 text-primary" />
+                                </div>
+                                <div className="flex items-start justify-between gap-2">
+                                    <CardTitle className="text-base">UI Playground</CardTitle>
+                                    <Badge variant="outline" className="shrink-0 text-xs">Public</Badge>
+                                </div>
+                            </CardHeader>
+                            <CardContent>
+                                <CardDescription className="text-sm leading-relaxed">
+                                    Browse every shadcn/ui component in context — landing patterns, dashboard
+                                    cards, data tables, forms, and overlay primitives, all with real mock data.
+                                </CardDescription>
+                                <Button asChild variant="outline" size="sm" className="mt-4 gap-2">
+                                    <Link to="/playground">
+                                        Open Playground
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    </motion.div>
                 </motion.div>
             </section>
 

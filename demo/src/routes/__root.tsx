@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Link, Outlet, createRootRoute, HeadContent, Scripts, useRouterState } from '@tanstack/react-router';
 import { motion, type MotionProps } from 'motion/react';
-import { Shield, LogOut, LayoutDashboard, User } from 'lucide-react';
+import { Shield, LogOut, LayoutDashboard, User, Layers } from 'lucide-react';
 import { authClient, type Session } from '@/lib/auth-client';
 import { useSessionActions } from '@/features/auth/use-session-actions';
 import { getSessionServerFn } from '@/lib/server-session';
@@ -67,6 +67,12 @@ function NavBar() {
                                     Profile
                                 </Link>
                             </Button>
+                            <Button asChild variant="ghost" size="sm">
+                                <Link to="/security">
+                                    <Shield className="h-4 w-4" />
+                                    Security
+                                </Link>
+                            </Button>
                             <Button variant="outline" size="sm" onClick={signOut} disabled={isSigningOut}>
                                 <LogOut className="h-4 w-4" />
                                 Sign out
@@ -83,6 +89,12 @@ function NavBar() {
                             )}
                         </>
                     )}
+                    <Button asChild variant="ghost" size="sm">
+                        <Link to="/playground">
+                            <Layers className="h-4 w-4" />
+                            Playground
+                        </Link>
+                    </Button>
                     <ThemeSwitcher />
                 </nav>
             </div>

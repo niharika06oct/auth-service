@@ -13,7 +13,7 @@ Always use the centralized theme and animation preset systems — never define i
 
 ### Motion / Animation
 
-- **Never** define inline `initial`, `animate`, `exit`, or `transition` props on `motion.*` components. All motion values must come from `useMotion()` (`src/lib/motion-provider.tsx`).
+- **Never** define inline `initial`, `animate`, `exit`, or `transition` props on `motion.`* components. All motion values must come from `useMotion()` (`src/lib/motion-provider.tsx`).
 - Spread the named variant that matches the element's role:
   - `{...variants.pageEnter}` — route-level transitions (`AnimatedOutlet`)
   - `{...variants.fadeInUp}` — hero sections, cards appearing
