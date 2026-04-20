@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, type MotionProps } from 'motion/react';
 import { Mail, Smartphone, Globe, ShieldCheck } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { EmailPasswordForm } from '@/components/auth/EmailPasswordForm';
 import { PhoneOtpForm } from '@/components/auth/PhoneOtpForm';
@@ -62,8 +62,13 @@ function LoginPage() {
                 </div>
 
                 <Card>
-                    <CardHeader className="pb-0">
-                        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as LoginTabId)}>
+                    <Tabs
+                        value={activeTab}
+                        onValueChange={(value) => setActiveTab(value as LoginTabId)}
+                        className="flex-col gap-0"
+                    >
+                        {/* Header — plain flex column; CardHeader's CSS grid conflicts with Tabs content */}
+                        <div className="flex flex-col gap-3 px-6">
                             <TabsList className="grid w-full grid-cols-4">
                                 {LOGIN_TAB_DEFINITIONS.map((tab) => {
                                     const Icon = tabIcons[tab.icon];
@@ -76,54 +81,51 @@ function LoginPage() {
                                 })}
                             </TabsList>
 
-                            {/* Animated title / description */}
                             <AnimatePresence mode="wait">
-                                <motion.div key={activeTab} {...(variants.tabTitle as MotionProps)} className="mt-4">
-                                    <CardTitle className="text-base">{activeTabData.title}</CardTitle>
-                                    <CardDescription className="mt-0.5 text-xs">
-                                        {activeTabData.description}
-                                    </CardDescription>
+                                <motion.div key={activeTab} {...(variants.tabTitle as MotionProps)}>
+                                    <p className="text-base font-medium leading-normal">{activeTabData.title}</p>
+                                    <p className="mt-0.5 text-xs text-muted-foreground">{activeTabData.description}</p>
                                 </motion.div>
                             </AnimatePresence>
+                        </div>
 
-                            <Separator className="mt-4" />
+                        <Separator className="mt-3" />
 
-                            <CardContent className="pt-5 pb-6">
-                                <AnimatePresence mode="wait">
-                                    <motion.div key={activeTab} {...(variants.tabSwitch as MotionProps)}>
-                                        <TabsContent
-                                            value="email"
-                                            forceMount
-                                            className={activeTab !== 'email' ? 'hidden' : ''}
-                                        >
-                                            <EmailPasswordForm />
-                                        </TabsContent>
-                                        <TabsContent
-                                            value="phone"
-                                            forceMount
-                                            className={activeTab !== 'phone' ? 'hidden' : ''}
-                                        >
-                                            <PhoneOtpForm />
-                                        </TabsContent>
-                                        <TabsContent
-                                            value="google"
-                                            forceMount
-                                            className={activeTab !== 'google' ? 'hidden' : ''}
-                                        >
-                                            <GoogleOAuthButton />
-                                        </TabsContent>
-                                        <TabsContent
-                                            value="2fa"
-                                            forceMount
-                                            className={activeTab !== '2fa' ? 'hidden' : ''}
-                                        >
-                                            <TwoFactorForm />
-                                        </TabsContent>
-                                    </motion.div>
-                                </AnimatePresence>
-                            </CardContent>
-                        </Tabs>
-                    </CardHeader>
+                        <div className="px-6 pt-5">
+                            <AnimatePresence mode="wait">
+                                <motion.div key={activeTab} {...(variants.tabSwitch as MotionProps)}>
+                                    <TabsContent
+                                        value="email"
+                                        forceMount
+                                        className={activeTab !== 'email' ? 'hidden' : ''}
+                                    >
+                                        <EmailPasswordForm />
+                                    </TabsContent>
+                                    <TabsContent
+                                        value="phone"
+                                        forceMount
+                                        className={activeTab !== 'phone' ? 'hidden' : ''}
+                                    >
+                                        <PhoneOtpForm />
+                                    </TabsContent>
+                                    <TabsContent
+                                        value="google"
+                                        forceMount
+                                        className={activeTab !== 'google' ? 'hidden' : ''}
+                                    >
+                                        <GoogleOAuthButton />
+                                    </TabsContent>
+                                    <TabsContent
+                                        value="2fa"
+                                        forceMount
+                                        className={activeTab !== '2fa' ? 'hidden' : ''}
+                                    >
+                                        <TwoFactorForm />
+                                    </TabsContent>
+                                </motion.div>
+                            </AnimatePresence>
+                        </div>
+                    </Tabs>
                 </Card>
 
                 <p className="mt-4 text-center text-xs text-muted-foreground">
