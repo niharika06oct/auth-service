@@ -1,17 +1,25 @@
-import {
-    PASSWORD_MIN_LENGTH,
-    PASSWORD_RULES as SHARED_PASSWORD_RULES,
-    isPasswordComplexityValid,
-} from '../../../../src/shared/auth-policies';
+const PASSWORD_MIN_LENGTH = 12;
 
-export const PASSWORD_RULES = SHARED_PASSWORD_RULES.map((rule) => ({
+const PASSWORD_REGEX_RULES = [
+    {
+        id: 'length',
+        label: `At least ${PASSWORD_MIN_LENGTH} characters`,
+        re: new RegExp(`^.{${PASSWORD_MIN_LENGTH},}$`),
+    },
+    { id: 'lower', label: 'One lowercase letter', re: /[a-z]/ },
+    { id: 'upper', label: 'One uppercase letter', re: /[A-Z]/ },
+    { id: 'number', label: 'One number', re: /[0-9]/ },
+    { id: 'special', label: 'One special character', re: /[^a-zA-Z0-9]/ },
+] as const;
+
+export const PASSWORD_RULES = PASSWORD_REGEX_RULES.map((rule) => ({
     id: rule.id,
     label: rule.label,
     test: (password: string) => rule.re.test(password),
 }));
 
 export function isPasswordValid(password: string): boolean {
-    return isPasswordComplexityValid(password);
+    return PASSWORD_REGEX_RULES.every((rule) => rule.re.test(password));
 }
 
 export const PASSWORD_MIN_LENGTH_LABEL = PASSWORD_MIN_LENGTH;
