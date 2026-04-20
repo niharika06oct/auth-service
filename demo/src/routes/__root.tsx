@@ -1,14 +1,24 @@
 /// <reference types="vite/client" />
 import type { ReactNode } from 'react';
 import { Link, Outlet, createRootRoute, HeadContent, Scripts, useRouterState } from '@tanstack/react-router';
-import { motion } from 'motion/react';
+import { motion, type MotionProps } from 'motion/react';
 import { Shield, LogOut, LayoutDashboard, User } from 'lucide-react';
 import { authClient, type Session } from '@/lib/auth-client';
 import { useSessionActions } from '@/features/auth/use-session-actions';
 import { getSessionServerFn } from '@/lib/server-session';
 import { Button } from '@/components/ui/button';
 import { Toaster } from 'sonner';
+import { ThemeProvider, useTheme } from '@/lib/theme-provider';
+import { MotionProvider, useMotion } from '@/lib/motion-provider';
+import { ThemeSwitcher } from '@/components/theme-switcher';
 import '@/styles/globals.css';
+
+/**
+ * Inline script that runs synchronously before first paint to prevent FOUC.
+ * It reads the stored theme and applies the correct class to <html> immediately,
+ * matching the logic in ThemeProvider. Must be updated whenever THEMES registry grows.
+ */
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t!=='light')document.documentElement.classList.add(t==='dark'?'dark':'theme-'+t);}catch(e){}})();`;
 
 export const Route = createRootRoute({
     beforeLoad: async () => {
@@ -73,6 +83,7 @@ function NavBar() {
                             )}
                         </>
                     )}
+                    <ThemeSwitcher />
                 </nav>
             </div>
         </header>
@@ -81,26 +92,31 @@ function NavBar() {
 
 function AnimatedOutlet() {
     const location = useRouterState({ select: (s) => s.location });
+    const { variants } = useMotion();
     return (
-        <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
-        >
+        <motion.div key={location.pathname} {...(variants.pageEnter as MotionProps)}>
             <Outlet />
         </motion.div>
     );
 }
 
+function ThemedToaster() {
+    const { resolvedMode } = useTheme();
+    return <Toaster richColors theme={resolvedMode} />;
+}
+
 function RootComponent() {
     return (
         <RootDocument>
-            <NavBar />
-            <main className="mx-auto min-h-[calc(100vh-3.5rem)] max-w-6xl px-4 py-8">
-                <AnimatedOutlet />
-            </main>
-            <Toaster richColors />
+            <ThemeProvider>
+                <MotionProvider>
+                    <NavBar />
+                    <main className="mx-auto min-h-[calc(100vh-3.5rem)] max-w-6xl px-4 py-8">
+                        <AnimatedOutlet />
+                    </main>
+                    <ThemedToaster />
+                </MotionProvider>
+            </ThemeProvider>
         </RootDocument>
     );
 }
@@ -110,6 +126,8 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
         <html lang="en">
             <head>
                 <HeadContent />
+                {/* Runs before first paint to prevent flash of wrong theme */}
+                <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
             </head>
             <body className="min-h-screen bg-background font-sans antialiased" suppressHydrationWarning>
                 {children}

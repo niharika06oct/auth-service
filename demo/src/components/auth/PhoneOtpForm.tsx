@@ -1,10 +1,11 @@
 import { useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, type MotionProps } from 'motion/react';
 import { Loader2, ArrowRight, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { usePhoneOtpFlow } from '@/features/auth/use-phone-otp-flow';
+import { useMotion } from '@/lib/motion-provider';
 
 export function PhoneOtpForm() {
     const {
@@ -21,6 +22,7 @@ export function PhoneOtpForm() {
         applyPastedOtp,
         resetOtpAndBackToPhone,
     } = usePhoneOtpFlow();
+    const { variants } = useMotion();
 
     const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -72,10 +74,7 @@ export function PhoneOtpForm() {
             {step === 'phone' ? (
                 <motion.form
                     key="phone"
-                    initial={{ opacity: 0, x: 8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -8 }}
-                    transition={{ duration: 0.18 }}
+                    {...(variants.formSwitch as MotionProps)}
                     onSubmit={handleSendOtp}
                     className="space-y-4"
                 >
@@ -105,14 +104,7 @@ export function PhoneOtpForm() {
                     </Button>
                 </motion.form>
             ) : (
-                <motion.div
-                    key="otp"
-                    initial={{ opacity: 0, x: 8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -8 }}
-                    transition={{ duration: 0.18 }}
-                    className="space-y-5"
-                >
+                <motion.div key="otp" {...(variants.formSwitch as MotionProps)} className="space-y-5">
                     <div className="text-center">
                         <p className="text-sm text-muted-foreground">
                             Enter the 6-digit OTP sent to <strong>+91 {phone}</strong>
@@ -133,9 +125,7 @@ export function PhoneOtpForm() {
                                 onChange={(event) => onOtpChange(index, event.target.value)}
                                 onKeyDown={(event) => handleOtpKeyDown(index, event)}
                                 className="h-12 w-10 rounded-md border bg-background text-center text-lg font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                                initial={{ scale: 0.8, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ delay: index * 0.04, duration: 0.2 }}
+                                {...(variants.otpDigit(index) as MotionProps)}
                                 disabled={loading}
                             />
                         ))}

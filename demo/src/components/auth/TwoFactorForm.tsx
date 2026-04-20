@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion, type MotionProps } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
@@ -6,11 +6,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRouter } from '@tanstack/react-router';
 import { useTwoFactorFlow } from '@/features/auth/use-two-factor-flow';
+import { useMotion } from '@/lib/motion-provider';
 
 export function TwoFactorForm() {
     const router = useRouter();
     const { data: session } = authClient.useSession();
     const { code, setCode, verifyCode, loading } = useTwoFactorFlow();
+    const { variants } = useMotion();
 
     const handleVerify = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -44,12 +46,7 @@ export function TwoFactorForm() {
     }
 
     return (
-        <motion.form
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            onSubmit={handleVerify}
-            className="space-y-4"
-        >
+        <motion.form {...(variants.fadeInUp as MotionProps)} onSubmit={handleVerify} className="space-y-4">
             <div className="text-center">
                 <p className="text-sm text-muted-foreground">
                     You're signed in as <strong>{session.user.email || session.user.name}</strong>. If your account has

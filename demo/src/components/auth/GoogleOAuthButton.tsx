@@ -1,11 +1,13 @@
-import { motion } from 'motion/react';
+import { motion, type MotionProps } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthAction } from '@/features/auth/use-auth-action';
+import { useMotion } from '@/lib/motion-provider';
 
 export function GoogleOAuthButton() {
     const googleSignInAction = useAuthAction();
     const googleEnabled = import.meta.env.VITE_GOOGLE_ENABLED !== 'false';
+    const { variants } = useMotion();
 
     const handleGoogleSignIn = async () => {
         await googleSignInAction.run(
@@ -55,7 +57,7 @@ export function GoogleOAuthButton() {
                 </p>
             </div>
 
-            <motion.div whileTap={{ scale: 0.98 }} whileHover={{ scale: 1.01 }}>
+            <motion.div {...(variants.pressable as MotionProps)}>
                 <Button
                     variant="outline"
                     size="lg"

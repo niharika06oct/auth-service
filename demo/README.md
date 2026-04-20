@@ -83,3 +83,6 @@ src/
 └── styles/
     └── globals.css        # Tailwind v4 + CSS custom properties
 ```
+
+
+Shadcn preset - --preset b2BoX602c

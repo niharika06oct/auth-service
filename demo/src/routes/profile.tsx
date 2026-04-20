@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, type MotionProps } from 'motion/react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Loader2, ShieldCheck, ShieldOff, Copy, Check, LogOut } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { toast } from '@/hooks/use-toast';
+import { useMotion } from '@/lib/motion-provider';
 
 export const Route = createFileRoute('/profile')({
     beforeLoad: async () => {
@@ -22,13 +23,9 @@ export const Route = createFileRoute('/profile')({
     component: ProfilePage,
 });
 
-const cardVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' as const } },
-};
-
 function ProfilePage() {
     const { data: session, isPending } = authClient.useSession();
+    const { variants } = useMotion();
 
     if (isPending) {
         return (
@@ -42,26 +39,21 @@ function ProfilePage() {
 
     return (
         <div className="space-y-8 max-w-xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+            <motion.div {...(variants.fadeInDown as MotionProps)}>
                 <h1 className="text-2xl font-bold">Profile</h1>
                 <p className="text-muted-foreground">Manage your account and security settings.</p>
             </motion.div>
 
-            <motion.div
-                initial="hidden"
-                animate="visible"
-                variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
-                className="space-y-6"
-            >
-                <motion.div variants={cardVariants}>
+            <motion.div {...(variants.cardContainer as MotionProps)} className="space-y-6">
+                <motion.div {...(variants.cardItem as MotionProps)}>
                     <UserInfoCard session={session} />
                 </motion.div>
 
-                <motion.div variants={cardVariants}>
+                <motion.div {...(variants.cardItem as MotionProps)}>
                     <TwoFactorCard session={session} />
                 </motion.div>
 
-                <motion.div variants={cardVariants}>
+                <motion.div {...(variants.cardItem as MotionProps)}>
                     <SignOutCard />
                 </motion.div>
             </motion.div>
@@ -127,6 +119,7 @@ function TwoFactorCard({ session }: { session: NonNullable<ReturnType<typeof aut
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+    const { variants } = useMotion();
 
     const handleEnable = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -218,7 +211,7 @@ function TwoFactorCard({ session }: { session: NonNullable<ReturnType<typeof aut
                 )}
 
                 {step === 'qr' && (
-                    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+                    <motion.div {...(variants.qrReveal as MotionProps)} className="space-y-4">
                         <p className="text-sm text-muted-foreground">
                             Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.).
                         </p>
@@ -249,11 +242,7 @@ function TwoFactorCard({ session }: { session: NonNullable<ReturnType<typeof aut
                 )}
 
                 {step === 'backup' && (
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.97 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="space-y-4"
-                    >
+                    <motion.div {...(variants.scaleReveal as MotionProps)} className="space-y-4">
                         <div className="rounded-lg bg-muted p-3">
                             <p className="text-sm font-medium">2FA is now active! 🎉</p>
                             <p className="mt-1 text-xs text-muted-foreground">

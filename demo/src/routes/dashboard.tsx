@@ -1,5 +1,5 @@
 import { createFileRoute, redirect, Link } from '@tanstack/react-router';
-import { motion } from 'motion/react';
+import { motion, type MotionProps } from 'motion/react';
 import { User, Shield, Building2, Clock, Key, LogOut, ChevronRight } from 'lucide-react';
 import { authClient, type Session } from '@/lib/auth-client';
 import { getSessionServerFn } from '@/lib/server-session';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { useMotion } from '@/lib/motion-provider';
 
 export const Route = createFileRoute('/dashboard')({
     beforeLoad: async ({ context }) => {
@@ -18,21 +19,12 @@ export const Route = createFileRoute('/dashboard')({
     component: DashboardPage,
 });
 
-const containerVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.08 } },
-};
-
-const cardVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' as const } },
-};
-
 function DashboardPage() {
     const { serverSession } = Route.useLoaderData();
     const { data: liveSession } = authClient.useSession();
     const { data: orgs } = authClient.useListOrganizations();
     const { signOut, revokeOtherSessions, isSigningOut, isRevoking } = useSessionActions();
+    const { variants } = useMotion();
 
     // Use the live client session once available, fall back to the server-fetched
     // session so there's no pending flash on first render. The server session has
@@ -56,9 +48,7 @@ function DashboardPage() {
     return (
         <div className="space-y-8">
             <motion.div
-                initial={{ opacity: 0, y: -12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
+                {...(variants.fadeInDown as MotionProps)}
                 className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
             >
                 <div>
@@ -73,14 +63,9 @@ function DashboardPage() {
                 </Button>
             </motion.div>
 
-            <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                className="grid gap-6 md:grid-cols-2"
-            >
+            <motion.div {...(variants.cardContainer as MotionProps)} className="grid gap-6 md:grid-cols-2">
                 {/* User info */}
-                <motion.div variants={cardVariants}>
+                <motion.div {...(variants.cardItem as MotionProps)}>
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-2">
@@ -121,7 +106,7 @@ function DashboardPage() {
                 </motion.div>
 
                 {/* Session info */}
-                <motion.div variants={cardVariants}>
+                <motion.div {...(variants.cardItem as MotionProps)}>
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-2">
@@ -157,7 +142,7 @@ function DashboardPage() {
                 </motion.div>
 
                 {/* Organisations */}
-                <motion.div variants={cardVariants} className="md:col-span-2">
+                <motion.div {...(variants.cardItem as MotionProps)} className="md:col-span-2">
                     <Card>
                         <CardHeader>
                             <div className="flex items-center justify-between">
@@ -180,9 +165,7 @@ function DashboardPage() {
                                     {orgs.map((org, i) => (
                                         <motion.div
                                             key={org.id}
-                                            initial={{ opacity: 0, x: -12 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: i * 0.06, duration: 0.3 }}
+                                            {...(variants.listItem(i) as MotionProps)}
                                             className="flex items-center justify-between rounded-lg border p-3"
                                         >
                                             <div>
@@ -202,7 +185,7 @@ function DashboardPage() {
                 </motion.div>
 
                 {/* Actions */}
-                <motion.div variants={cardVariants} className="md:col-span-2">
+                <motion.div {...(variants.cardItem as MotionProps)} className="md:col-span-2">
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-2">

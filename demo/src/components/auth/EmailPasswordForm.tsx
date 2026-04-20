@@ -1,10 +1,11 @@
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, type MotionProps } from 'motion/react';
 import { Loader2, Eye, EyeOff, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PASSWORD_RULES } from '@/features/auth/constants';
 import { useEmailPasswordFlow } from '@/features/auth/use-email-password-flow';
+import { useMotion } from '@/lib/motion-provider';
 
 function PasswordStrength({ password }: { password: string }) {
     const results = PASSWORD_RULES.map((rule) => ({ ...rule, passed: rule.test(password) }));
@@ -69,6 +70,7 @@ export function EmailPasswordForm() {
         handleReset,
         handleResendVerification,
     } = useEmailPasswordFlow();
+    const { variants } = useMotion();
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -85,11 +87,7 @@ export function EmailPasswordForm() {
 
     if (verificationEmail) {
         return (
-            <motion.div
-                className="space-y-4 text-center"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-            >
+            <motion.div className="space-y-4 text-center" {...(variants.scaleIn as MotionProps)}>
                 <div className="text-4xl">📧</div>
                 <h3 className="font-semibold text-lg">Check your inbox</h3>
                 <p className="text-sm text-muted-foreground">
@@ -122,11 +120,7 @@ export function EmailPasswordForm() {
 
     if (resetSent) {
         return (
-            <motion.div
-                className="space-y-4 text-center"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-            >
+            <motion.div className="space-y-4 text-center" {...(variants.scaleIn as MotionProps)}>
                 <div className="text-4xl">📧</div>
                 <h3 className="font-semibold text-lg">Check your email</h3>
                 <p className="text-sm text-muted-foreground">
@@ -151,10 +145,7 @@ export function EmailPasswordForm() {
             <AnimatePresence mode="wait">
                 <motion.form
                     key={mode}
-                    initial={{ opacity: 0, x: 8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -8 }}
-                    transition={{ duration: 0.18 }}
+                    {...(variants.formSwitch as MotionProps)}
                     onSubmit={handleSubmit}
                     className="space-y-4"
                 >

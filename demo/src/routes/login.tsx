@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, type MotionProps } from 'motion/react';
 import { Mail, Smartphone, Globe, ShieldCheck } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,6 +12,7 @@ import { TwoFactorForm } from '@/components/auth/TwoFactorForm';
 import { LOGIN_TAB_DEFINITIONS, type LoginTabId } from '@/features/auth/constants';
 import { authClient } from '@/lib/auth-client';
 import { getSessionServerFn } from '@/lib/server-session';
+import { useMotion } from '@/lib/motion-provider';
 
 export const Route = createFileRoute('/login')({
     beforeLoad: async ({ context }) => {
@@ -33,6 +34,7 @@ function LoginPage() {
     const [activeTab, setActiveTab] = useState<LoginTabId>('email');
     const { data: liveSession, isPending } = authClient.useSession();
     const activeTabData = LOGIN_TAB_DEFINITIONS.find((tab) => tab.id === activeTab)!;
+    const { variants } = useMotion();
 
     useEffect(() => {
         if (!isPending && liveSession) {
@@ -53,12 +55,7 @@ function LoginPage() {
 
     return (
         <div className="flex min-h-[calc(100vh-10rem)] flex-col items-center justify-center py-8">
-            <motion.div
-                className="w-full max-w-md"
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-            >
+            <motion.div className="w-full max-w-md" {...(variants.fadeInUp as MotionProps)}>
                 <div className="mb-6 text-center">
                     <h1 className="text-2xl font-bold">Welcome back</h1>
                     <p className="mt-1 text-sm text-muted-foreground">Choose your preferred sign-in method</p>
@@ -81,14 +78,7 @@ function LoginPage() {
 
                             {/* Animated title / description */}
                             <AnimatePresence mode="wait">
-                                <motion.div
-                                    key={activeTab}
-                                    initial={{ opacity: 0, y: 6 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -6 }}
-                                    transition={{ duration: 0.15 }}
-                                    className="mt-4"
-                                >
+                                <motion.div key={activeTab} {...(variants.tabTitle as MotionProps)} className="mt-4">
                                     <CardTitle className="text-base">{activeTabData.title}</CardTitle>
                                     <CardDescription className="mt-0.5 text-xs">
                                         {activeTabData.description}
@@ -100,13 +90,7 @@ function LoginPage() {
 
                             <CardContent className="pt-5 pb-6">
                                 <AnimatePresence mode="wait">
-                                    <motion.div
-                                        key={activeTab}
-                                        initial={{ opacity: 0, x: 12 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: -12 }}
-                                        transition={{ duration: 0.2 }}
-                                    >
+                                    <motion.div key={activeTab} {...(variants.tabSwitch as MotionProps)}>
                                         <TabsContent
                                             value="email"
                                             forceMount

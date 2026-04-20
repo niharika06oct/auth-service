@@ -1,10 +1,11 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router';
-import { motion } from 'motion/react';
+import { motion, type MotionProps } from 'motion/react';
 import { Mail, Smartphone, Globe, ShieldCheck, ArrowRight, Lock, Building2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { LANDING_AUTH_METHODS, LANDING_FEATURES } from '@/features/auth/constants';
+import { useMotion } from '@/lib/motion-provider';
 
 export const Route = createFileRoute('/')({
     beforeLoad: async ({ context }) => {
@@ -26,31 +27,16 @@ const landingFeatureIcons = {
     zap: Zap,
 } as const;
 
-const containerVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.1 } },
-};
-
-const itemVariants = {
-    hidden: { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' as const } },
-};
-
 function LandingPage() {
+    const { variants } = useMotion();
+
     return (
         <div className="space-y-20 py-12">
             {/* Hero */}
-            <motion.section
-                className="text-center"
-                initial={{ opacity: 0, y: 32 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
-            >
+            <motion.section className="text-center" {...(variants.fadeInUp as MotionProps)}>
                 <motion.div
                     className="mb-4 inline-flex items-center gap-2 rounded-full border bg-muted px-4 py-1.5 text-sm text-muted-foreground"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.1, duration: 0.4 }}
+                    {...(variants.heroItem(0.1) as MotionProps)}
                 >
                     <ShieldCheck className="h-4 w-4 text-primary" />
                     Powered by Better Auth v1.6
@@ -58,9 +44,7 @@ function LandingPage() {
 
                 <motion.h1
                     className="mt-6 text-4xl font-bold tracking-tight sm:text-6xl"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2, duration: 0.6 }}
+                    {...(variants.heroItem(0.2) as MotionProps)}
                 >
                     All auth methods,
                     <br />
@@ -69,9 +53,7 @@ function LandingPage() {
 
                 <motion.p
                     className="mt-6 max-w-2xl mx-auto text-lg text-muted-foreground"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.4, duration: 0.6 }}
+                    {...(variants.heroItem(0.3) as MotionProps)}
                 >
                     A live showcase of the CB Auth Service — email + password, phone OTP, Google OAuth, and TOTP 2FA
                     working against a real Better Auth backend.
@@ -79,9 +61,7 @@ function LandingPage() {
 
                 <motion.div
                     className="mt-10 flex flex-wrap items-center justify-center gap-4"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5, duration: 0.5 }}
+                    {...(variants.heroItem(0.4) as MotionProps)}
                 >
                     <Button asChild size="lg" className="gap-2">
                         <Link to="/login">
@@ -99,9 +79,7 @@ function LandingPage() {
                 {/* Feature pills */}
                 <motion.div
                     className="mt-8 flex flex-wrap items-center justify-center gap-3"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.7, duration: 0.5 }}
+                    {...(variants.heroItem(0.5) as MotionProps)}
                 >
                     {LANDING_FEATURES.map((feature) => {
                         const Icon = landingFeatureIcons[feature.icon];
@@ -122,25 +100,19 @@ function LandingPage() {
             <section>
                 <motion.h2
                     className="mb-8 text-center text-2xl font-semibold"
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5 }}
+                    {...(variants.fadeInView as MotionProps)}
                 >
                     Supported authentication methods
                 </motion.h2>
 
                 <motion.div
                     className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-                    variants={containerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: '-60px' }}
+                    {...(variants.cardContainerInView as MotionProps)}
                 >
                     {LANDING_AUTH_METHODS.map((method) => {
                         const Icon = landingMethodIcons[method.icon];
                         return (
-                            <motion.div key={method.title} variants={itemVariants}>
+                            <motion.div key={method.title} {...(variants.cardItem as MotionProps)}>
                                 <Card className="h-full transition-shadow hover:shadow-md">
                                     <CardHeader className="pb-3">
                                         <div className={`mb-3 inline-flex rounded-lg p-2.5 ${method.bg}`}>
@@ -168,10 +140,7 @@ function LandingPage() {
             {/* CTA */}
             <motion.section
                 className="rounded-2xl border bg-muted/50 p-10 text-center"
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
+                {...(variants.fadeInUpView as MotionProps)}
             >
                 <h2 className="text-2xl font-semibold">Ready to explore?</h2>
                 <p className="mt-2 text-muted-foreground">
