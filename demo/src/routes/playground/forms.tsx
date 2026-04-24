@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useForm } from '@tanstack/react-form';
 import { motion, type MotionProps } from 'motion/react';
 import { FormInput } from 'lucide-react';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -12,6 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import { toast } from '@/hooks/use-toast';
 import { useMotion } from '@/lib/motion-provider';
 
 export const Route = createFileRoute('/playground/forms')({
@@ -26,28 +28,110 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
     );
 }
 
-function CheckboxField({ id, label, defaultChecked = false }: { id: string; label: string; defaultChecked?: boolean }) {
-    const [checked, setChecked] = useState(defaultChecked);
+const invalidEmailSchema = z.object({
+    email: z.string().email('Enter a valid email address.'),
+});
+
+function InvalidEmailShowcase() {
+    const form = useForm({
+        defaultValues: { email: 'bad@' },
+        validators: { onChange: invalidEmailSchema },
+        onSubmit: async ({ value }) => {
+            toast({ title: 'Submitted', description: value.email });
+        },
+    });
+
     return (
-        <div className="flex items-center gap-2">
-            <Checkbox id={id} checked={checked} onCheckedChange={(v) => setChecked(Boolean(v))} />
-            <Label htmlFor={id} className="cursor-pointer text-sm font-normal">{label}</Label>
-        </div>
+        <form
+            onSubmit={(e) => {
+                e.preventDefault();
+                void form.handleSubmit();
+            }}
+        >
+            <form.Field
+                name="email"
+                children={(field) => {
+                    const errorMessage = field.state.meta.errors[0];
+                    const errorText =
+                        typeof errorMessage === 'string'
+                            ? errorMessage
+                            : (errorMessage as { message?: string } | undefined)?.message;
+                    return (
+                        <div className="space-y-1.5">
+                            <Label htmlFor={field.name}>Invalid</Label>
+                            <Input
+                                id={field.name}
+                                type="email"
+                                aria-invalid={errorText ? true : undefined}
+                                value={field.state.value}
+                                onBlur={field.handleBlur}
+                                onChange={(e) => field.handleChange(e.target.value)}
+                            />
+                            {errorText && <p className="text-xs text-destructive">{errorText}</p>}
+                        </div>
+                    );
+                }}
+            />
+        </form>
     );
 }
 
-function SwitchField({ id, label, defaultChecked = false }: { id: string; label: string; defaultChecked?: boolean }) {
-    const [checked, setChecked] = useState(defaultChecked);
-    return (
-        <div className="flex items-center gap-2">
-            <Switch id={id} checked={checked} onCheckedChange={setChecked} />
-            <Label htmlFor={id} className="cursor-pointer text-sm font-normal">{label}</Label>
-        </div>
-    );
-}
+const toggleFormSchema = z.object({
+    remember: z.boolean(),
+    subscribe: z.boolean(),
+    terms: z.boolean(),
+    newsletter: z.boolean(),
+    darkMode: z.boolean(),
+    pushNotifications: z.boolean(),
+    require2FA: z.boolean(),
+    analytics: z.boolean(),
+});
+
+type ToggleFormValues = z.infer<typeof toggleFormSchema>;
+
+const toggleDefaults: ToggleFormValues = {
+    remember: true,
+    subscribe: false,
+    terms: false,
+    newsletter: false,
+    darkMode: false,
+    pushNotifications: true,
+    require2FA: false,
+    analytics: true,
+};
+
+const composedFormSchema = z.object({
+    fullName: z.string().min(1, 'Enter your name.'),
+    workEmail: z.string().email('Enter a valid work email.'),
+    role: z.string().min(1, 'Pick a role.'),
+    bio: z.string().max(280, 'Keep it under 280 characters.'),
+    terms: z.boolean().refine((v) => v, 'You must accept the terms.'),
+});
 
 function FormsPage() {
     const { variants } = useMotion();
+
+    const toggleForm = useForm({
+        defaultValues: toggleDefaults,
+        validators: { onChange: toggleFormSchema },
+    });
+
+    const composedForm = useForm({
+        defaultValues: {
+            fullName: '',
+            workEmail: '',
+            role: '',
+            bio: '',
+            terms: false,
+        },
+        validators: { onChange: composedFormSchema },
+        onSubmit: async ({ value }) => {
+            toast({
+                title: 'Form submitted',
+                description: `${value.fullName} — ${value.workEmail} (${value.role})`,
+            });
+        },
+    });
 
     return (
         <div className="space-y-10 py-4">
@@ -57,13 +141,13 @@ function FormsPage() {
                     <h1 className="text-3xl font-bold tracking-tight">Forms</h1>
                 </div>
                 <p className="text-muted-foreground">
-                    Input primitives, selection controls, and progress indicators.
+                    Input primitives, selection controls, and progress indicators — wired through TanStack Form.
                 </p>
             </motion.div>
 
             <Separator />
 
-            {/* Text Inputs */}
+            {/* Text Inputs — uncontrolled primitive showcase */}
             <Card>
                 <CardHeader>
                     <CardTitle className="text-base">Input</CardTitle>
@@ -121,17 +205,13 @@ function FormsPage() {
                                 <Label htmlFor="f-readonly">Read only</Label>
                                 <Input id="f-readonly" readOnly value="Read only value" />
                             </div>
-                            <div className="space-y-1.5">
-                                <Label htmlFor="f-invalid">Invalid</Label>
-                                <Input id="f-invalid" aria-invalid="true" defaultValue="bad@" />
-                                <p className="text-xs text-destructive">Enter a valid email address.</p>
-                            </div>
+                            <InvalidEmailShowcase />
                         </div>
                     </div>
                 </CardContent>
             </Card>
 
-            {/* Textarea */}
+            {/* Textarea — uncontrolled primitive showcase */}
             <Card>
                 <CardHeader>
                     <CardTitle className="text-base">Textarea</CardTitle>
@@ -153,7 +233,7 @@ function FormsPage() {
                 </CardContent>
             </Card>
 
-            {/* Select */}
+            {/* Select — uncontrolled primitive showcase */}
             <Card>
                 <CardHeader>
                     <CardTitle className="text-base">Select</CardTitle>
@@ -201,18 +281,18 @@ function FormsPage() {
                 </CardContent>
             </Card>
 
-            {/* Checkbox */}
+            {/* Checkbox — wired through toggleForm */}
             <Card>
                 <CardHeader>
                     <CardTitle className="text-base">Checkbox</CardTitle>
-                    <CardDescription>Boolean toggle with label.</CardDescription>
+                    <CardDescription>Boolean toggles driven by a shared TanStack Form.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex flex-wrap gap-x-8 gap-y-3">
-                        <CheckboxField id="f-remember" label="Remember me" defaultChecked />
-                        <CheckboxField id="f-subscribe" label="Subscribe to emails" />
-                        <CheckboxField id="f-terms" label="I agree to the terms" />
-                        <CheckboxField id="f-newsletter" label="Marketing updates" />
+                        <ToggleCheckbox form={toggleForm} name="remember" label="Remember me" />
+                        <ToggleCheckbox form={toggleForm} name="subscribe" label="Subscribe to emails" />
+                        <ToggleCheckbox form={toggleForm} name="terms" label="I agree to the terms" />
+                        <ToggleCheckbox form={toggleForm} name="newsletter" label="Marketing updates" />
                     </div>
                     <Separator />
                     <div className="flex items-center gap-2">
@@ -230,18 +310,18 @@ function FormsPage() {
                 </CardContent>
             </Card>
 
-            {/* Switch */}
+            {/* Switch — wired through toggleForm */}
             <Card>
                 <CardHeader>
                     <CardTitle className="text-base">Switch</CardTitle>
-                    <CardDescription>Toggle for binary settings.</CardDescription>
+                    <CardDescription>Toggles for binary settings, also driven by the shared form.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex flex-wrap gap-x-8 gap-y-3">
-                        <SwitchField id="f-dark" label="Dark mode" />
-                        <SwitchField id="f-notif" label="Push notifications" defaultChecked />
-                        <SwitchField id="f-2fa" label="Require 2FA" />
-                        <SwitchField id="f-analytics" label="Usage analytics" defaultChecked />
+                        <ToggleSwitch form={toggleForm} name="darkMode" label="Dark mode" />
+                        <ToggleSwitch form={toggleForm} name="pushNotifications" label="Push notifications" />
+                        <ToggleSwitch form={toggleForm} name="require2FA" label="Require 2FA" />
+                        <ToggleSwitch form={toggleForm} name="analytics" label="Usage analytics" />
                     </div>
                     <Separator />
                     <div className="flex items-center gap-2">
@@ -253,7 +333,7 @@ function FormsPage() {
                 </CardContent>
             </Card>
 
-            {/* Progress */}
+            {/* Progress — uncontrolled primitive showcase */}
             <Card>
                 <CardHeader>
                     <CardTitle className="text-base">Progress</CardTitle>
@@ -280,47 +360,175 @@ function FormsPage() {
                 </CardContent>
             </Card>
 
-            {/* Composed form example */}
+            {/* Composed form — realistic TanStack Form + Zod integration */}
             <Card>
                 <CardHeader>
                     <CardTitle className="text-base">Composed form example</CardTitle>
-                    <CardDescription>A realistic form combining multiple controls.</CardDescription>
+                    <CardDescription>A realistic form with validation, combining multiple controls.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form className="max-w-sm space-y-4" onSubmit={(e) => e.preventDefault()}>
-                        <div className="space-y-1.5">
-                            <Label htmlFor="ex-name">Full name</Label>
-                            <Input id="ex-name" placeholder="Amara Singh" />
-                        </div>
-                        <div className="space-y-1.5">
-                            <Label htmlFor="ex-email">Work email</Label>
-                            <Input id="ex-email" type="email" placeholder="amara@acme.dev" />
-                        </div>
-                        <div className="space-y-1.5">
-                            <Label htmlFor="ex-role-select">Role</Label>
-                            <Select>
-                                <SelectTrigger id="ex-role-select">
-                                    <SelectValue placeholder="Select role…" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="admin">Admin</SelectItem>
-                                    <SelectItem value="member">Member</SelectItem>
-                                    <SelectItem value="viewer">Viewer</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-1.5">
-                            <Label htmlFor="ex-bio">Bio</Label>
-                            <Textarea id="ex-bio" placeholder="Tell us a bit about yourself…" rows={3} />
-                        </div>
-                        <CheckboxField id="ex-terms" label="I agree to the terms of service" />
-                        <div className="flex gap-2 pt-2">
-                            <Button type="submit" className="flex-1">Save changes</Button>
-                            <Button type="button" variant="outline">Cancel</Button>
-                        </div>
+                    <form
+                        className="max-w-sm space-y-4"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            void composedForm.handleSubmit();
+                        }}
+                    >
+                        <composedForm.Field
+                            name="fullName"
+                            children={(field) => (
+                                <div className="space-y-1.5">
+                                    <Label htmlFor={field.name}>Full name</Label>
+                                    <Input
+                                        id={field.name}
+                                        placeholder="Amara Singh"
+                                        value={field.state.value}
+                                        onBlur={field.handleBlur}
+                                        onChange={(e) => field.handleChange(e.target.value)}
+                                    />
+                                </div>
+                            )}
+                        />
+
+                        <composedForm.Field
+                            name="workEmail"
+                            children={(field) => {
+                                const errorMessage = field.state.meta.errors[0];
+                                const errorText =
+                                    typeof errorMessage === 'string'
+                                        ? errorMessage
+                                        : (errorMessage as { message?: string } | undefined)?.message;
+                                return (
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor={field.name}>Work email</Label>
+                                        <Input
+                                            id={field.name}
+                                            type="email"
+                                            placeholder="amara@acme.dev"
+                                            aria-invalid={field.state.meta.isTouched && errorText ? true : undefined}
+                                            value={field.state.value}
+                                            onBlur={field.handleBlur}
+                                            onChange={(e) => field.handleChange(e.target.value)}
+                                        />
+                                        {field.state.meta.isTouched && errorText && (
+                                            <p className="text-xs text-destructive">{errorText}</p>
+                                        )}
+                                    </div>
+                                );
+                            }}
+                        />
+
+                        <composedForm.Field
+                            name="role"
+                            children={(field) => (
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="ex-role-select">Role</Label>
+                                    <Select value={field.state.value} onValueChange={(v) => field.handleChange(v)}>
+                                        <SelectTrigger id="ex-role-select">
+                                            <SelectValue placeholder="Select role…" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="admin">Admin</SelectItem>
+                                            <SelectItem value="member">Member</SelectItem>
+                                            <SelectItem value="viewer">Viewer</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
+                        />
+
+                        <composedForm.Field
+                            name="bio"
+                            children={(field) => (
+                                <div className="space-y-1.5">
+                                    <Label htmlFor={field.name}>Bio</Label>
+                                    <Textarea
+                                        id={field.name}
+                                        placeholder="Tell us a bit about yourself…"
+                                        rows={3}
+                                        value={field.state.value}
+                                        onBlur={field.handleBlur}
+                                        onChange={(e) => field.handleChange(e.target.value)}
+                                    />
+                                </div>
+                            )}
+                        />
+
+                        <composedForm.Field
+                            name="terms"
+                            children={(field) => (
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id={field.name}
+                                        checked={field.state.value}
+                                        onCheckedChange={(v) => field.handleChange(Boolean(v))}
+                                    />
+                                    <Label htmlFor={field.name} className="cursor-pointer text-sm font-normal">
+                                        I agree to the terms of service
+                                    </Label>
+                                </div>
+                            )}
+                        />
+
+                        <composedForm.Subscribe
+                            selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
+                            children={({ canSubmit, isSubmitting }) => (
+                                <div className="flex gap-2 pt-2">
+                                    <Button type="submit" className="flex-1" disabled={!canSubmit || isSubmitting}>
+                                        Save changes
+                                    </Button>
+                                    <Button type="button" variant="outline" onClick={() => composedForm.reset()}>
+                                        Cancel
+                                    </Button>
+                                </div>
+                            )}
+                        />
                     </form>
                 </CardContent>
             </Card>
         </div>
+    );
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ToggleForm = any;
+
+function ToggleCheckbox({ form, name, label }: { form: ToggleForm; name: keyof ToggleFormValues; label: string }) {
+    return (
+        <form.Field
+            name={name}
+            children={(field: { state: { value: boolean }; handleChange: (v: boolean) => void }) => (
+                <div className="flex items-center gap-2">
+                    <Checkbox
+                        id={`toggle-${name}`}
+                        checked={field.state.value}
+                        onCheckedChange={(v) => field.handleChange(Boolean(v))}
+                    />
+                    <Label htmlFor={`toggle-${name}`} className="cursor-pointer text-sm font-normal">
+                        {label}
+                    </Label>
+                </div>
+            )}
+        />
+    );
+}
+
+function ToggleSwitch({ form, name, label }: { form: ToggleForm; name: keyof ToggleFormValues; label: string }) {
+    return (
+        <form.Field
+            name={name}
+            children={(field: { state: { value: boolean }; handleChange: (v: boolean) => void }) => (
+                <div className="flex items-center gap-2">
+                    <Switch
+                        id={`toggle-${name}`}
+                        checked={field.state.value}
+                        onCheckedChange={(v) => field.handleChange(v)}
+                    />
+                    <Label htmlFor={`toggle-${name}`} className="cursor-pointer text-sm font-normal">
+                        {label}
+                    </Label>
+                </div>
+            )}
+        />
     );
 }

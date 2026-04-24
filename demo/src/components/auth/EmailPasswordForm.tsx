@@ -1,10 +1,12 @@
+import { useForm } from '@tanstack/react-form';
 import { motion, AnimatePresence, type MotionProps } from 'motion/react';
 import { Loader2, Eye, EyeOff, Check, X } from 'lucide-react';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PASSWORD_RULES } from '@/features/auth/constants';
-import { useEmailPasswordFlow } from '@/features/auth/use-email-password-flow';
+import { PASSWORD_RULES, isPasswordValid } from '@/features/auth/constants';
+import { useEmailPasswordFlow, type EmailAuthMode } from '@/features/auth/use-email-password-flow';
 import { useMotion } from '@/lib/motion-provider';
 
 function PasswordStrength({ password }: { password: string }) {
@@ -46,44 +48,60 @@ function PasswordStrength({ password }: { password: string }) {
     );
 }
 
+const emailSchema = z.string().email('Enter a valid email address');
+
+function schemaForMode(mode: EmailAuthMode) {
+    if (mode === 'reset') {
+        return z.object({ name: z.string(), email: emailSchema, password: z.string() });
+    }
+    if (mode === 'signup') {
+        return z.object({
+            name: z.string().min(1, 'Name is required'),
+            email: emailSchema,
+            password: z.string().refine(isPasswordValid, 'Password does not meet requirements'),
+        });
+    }
+    return z.object({
+        name: z.string(),
+        email: emailSchema,
+        password: z.string().min(1, 'Password is required'),
+    });
+}
+
 export function EmailPasswordForm() {
     const {
         mode,
         setMode,
-        email,
-        setEmail,
-        password,
-        setPassword,
-        name,
-        setName,
         showPassword,
         setShowPassword,
         resetSent,
         setResetSent,
         verificationEmail,
         setVerificationEmail,
-        passwordValid,
+        signIn,
+        signUp,
+        requestReset,
+        resendVerification,
         loading,
         resending,
-        handleSignIn,
-        handleSignUp,
-        handleReset,
-        handleResendVerification,
     } = useEmailPasswordFlow();
     const { variants } = useMotion();
 
-    const handleSubmit = async (event: React.FormEvent) => {
-        event.preventDefault();
-        if (mode === 'signin') {
-            await handleSignIn();
-            return;
-        }
-        if (mode === 'signup') {
-            await handleSignUp();
-            return;
-        }
-        await handleReset();
-    };
+    const form = useForm({
+        defaultValues: { name: '', email: '', password: '' },
+        validators: { onChange: schemaForMode(mode) },
+        onSubmit: async ({ value }) => {
+            if (mode === 'signin') {
+                await signIn({ email: value.email, password: value.password });
+                return;
+            }
+            if (mode === 'signup') {
+                await signUp({ email: value.email, password: value.password, name: value.name });
+                return;
+            }
+            await requestReset({ email: value.email });
+        },
+    });
 
     if (verificationEmail) {
         return (
@@ -97,7 +115,7 @@ export function EmailPasswordForm() {
                 <Button
                     variant="outline"
                     size="sm"
-                    onClick={handleResendVerification}
+                    onClick={resendVerification}
                     disabled={resending}
                     className="w-full"
                 >
@@ -119,12 +137,13 @@ export function EmailPasswordForm() {
     }
 
     if (resetSent) {
+        const currentEmail = form.state.values.email;
         return (
             <motion.div className="space-y-4 text-center" {...(variants.scaleIn as MotionProps)}>
                 <div className="text-4xl">📧</div>
                 <h3 className="font-semibold text-lg">Check your email</h3>
                 <p className="text-sm text-muted-foreground">
-                    We sent a password reset link to <strong>{email}</strong>
+                    We sent a password reset link to <strong>{currentEmail}</strong>
                 </p>
                 <Button
                     variant="ghost"
@@ -146,70 +165,98 @@ export function EmailPasswordForm() {
                 <motion.form
                     key={mode}
                     {...(variants.formSwitch as MotionProps)}
-                    onSubmit={handleSubmit}
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        void form.handleSubmit();
+                    }}
                     className="space-y-4"
                 >
                     {mode === 'signup' && (
-                        <div className="space-y-1.5">
-                            <Label htmlFor="name">Full name</Label>
-                            <Input
-                                id="name"
-                                placeholder="Jane Doe"
-                                value={name}
-                                onChange={(event) => setName(event.target.value)}
-                                required
-                            />
-                        </div>
+                        <form.Field
+                            name="name"
+                            children={(field) => (
+                                <div className="space-y-1.5">
+                                    <Label htmlFor={field.name}>Full name</Label>
+                                    <Input
+                                        id={field.name}
+                                        placeholder="Jane Doe"
+                                        value={field.state.value}
+                                        onBlur={field.handleBlur}
+                                        onChange={(event) => field.handleChange(event.target.value)}
+                                        required
+                                    />
+                                </div>
+                            )}
+                        />
                     )}
 
-                    <div className="space-y-1.5">
-                        <Label htmlFor="email">Email</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            placeholder="you@example.com"
-                            value={email}
-                            onChange={(event) => setEmail(event.target.value)}
-                            required
-                        />
-                    </div>
+                    <form.Field
+                        name="email"
+                        children={(field) => (
+                            <div className="space-y-1.5">
+                                <Label htmlFor={field.name}>Email</Label>
+                                <Input
+                                    id={field.name}
+                                    type="email"
+                                    placeholder="you@example.com"
+                                    value={field.state.value}
+                                    onBlur={field.handleBlur}
+                                    onChange={(event) => field.handleChange(event.target.value)}
+                                    required
+                                />
+                            </div>
+                        )}
+                    />
 
                     {mode !== 'reset' && (
-                        <div className="space-y-1.5">
-                            <Label htmlFor="password">Password</Label>
-                            <div className="relative">
-                                <Input
-                                    id="password"
-                                    type={showPassword ? 'text' : 'password'}
-                                    placeholder="••••••••"
-                                    value={password}
-                                    onChange={(event) => setPassword(event.target.value)}
-                                    required
-                                    className="pr-10"
-                                />
-                                <button
-                                    type="button"
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                                    onClick={() => setShowPassword((value) => !value)}
-                                    tabIndex={-1}
-                                >
-                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                </button>
-                            </div>
-                            {mode === 'signup' && password.length > 0 && <PasswordStrength password={password} />}
-                        </div>
+                        <form.Field
+                            name="password"
+                            children={(field) => (
+                                <div className="space-y-1.5">
+                                    <Label htmlFor={field.name}>Password</Label>
+                                    <div className="relative">
+                                        <Input
+                                            id={field.name}
+                                            type={showPassword ? 'text' : 'password'}
+                                            placeholder="••••••••"
+                                            value={field.state.value}
+                                            onBlur={field.handleBlur}
+                                            onChange={(event) => field.handleChange(event.target.value)}
+                                            required
+                                            className="pr-10"
+                                        />
+                                        <button
+                                            type="button"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                            onClick={() => setShowPassword((value) => !value)}
+                                            tabIndex={-1}
+                                        >
+                                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                        </button>
+                                    </div>
+                                    {mode === 'signup' && field.state.value.length > 0 && (
+                                        <PasswordStrength password={field.state.value} />
+                                    )}
+                                </div>
+                            )}
+                        />
                     )}
 
-                    <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={loading || (mode === 'signup' && !passwordValid)}
-                    >
-                        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                        {mode === 'signin' && 'Sign in'}
-                        {mode === 'signup' && 'Create account'}
-                        {mode === 'reset' && 'Send reset link'}
-                    </Button>
+                    <form.Subscribe
+                        selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
+                        children={({ canSubmit, isSubmitting }) => (
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={loading || isSubmitting || !canSubmit}
+                            >
+                                {(loading || isSubmitting) && <Loader2 className="h-4 w-4 animate-spin" />}
+                                {mode === 'signin' && 'Sign in'}
+                                {mode === 'signup' && 'Create account'}
+                                {mode === 'reset' && 'Send reset link'}
+                            </Button>
+                        )}
+                    />
                 </motion.form>
             </AnimatePresence>
 

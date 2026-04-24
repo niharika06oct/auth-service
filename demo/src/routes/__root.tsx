@@ -1,8 +1,10 @@
 /// <reference types="vite/client" />
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, Outlet, createRootRoute, HeadContent, Scripts, useRouterState } from '@tanstack/react-router';
 import { motion, type MotionProps } from 'motion/react';
 import { Shield, LogOut, LayoutDashboard, User, Layers } from 'lucide-react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { authClient, type Session } from '@/lib/auth-client';
 import { useSessionActions } from '@/features/auth/use-session-actions';
 import { getSessionServerFn } from '@/lib/server-session';
@@ -11,6 +13,7 @@ import { Toaster } from 'sonner';
 import { ThemeProvider, useTheme } from '@/lib/theme-provider';
 import { MotionProvider, useMotion } from '@/lib/motion-provider';
 import { ThemeSwitcher } from '@/components/theme-switcher';
+import { createQueryClient } from '@/lib/query-client';
 import '@/styles/globals.css';
 
 /**
@@ -118,17 +121,21 @@ function ThemedToaster() {
 }
 
 function RootComponent() {
+    const [queryClient] = useState(() => createQueryClient());
     return (
         <RootDocument>
-            <ThemeProvider>
-                <MotionProvider>
-                    <NavBar />
-                    <main className="mx-auto min-h-[calc(100vh-3.5rem)] max-w-6xl px-4 py-8">
-                        <AnimatedOutlet />
-                    </main>
-                    <ThemedToaster />
-                </MotionProvider>
-            </ThemeProvider>
+            <QueryClientProvider client={queryClient}>
+                <ThemeProvider>
+                    <MotionProvider>
+                        <NavBar />
+                        <main className="mx-auto min-h-[calc(100vh-3.5rem)] max-w-6xl px-4 py-8">
+                            <AnimatedOutlet />
+                        </main>
+                        <ThemedToaster />
+                    </MotionProvider>
+                </ThemeProvider>
+                {import.meta.env.DEV && <ReactQueryDevtools buttonPosition="bottom-left" />}
+            </QueryClientProvider>
         </RootDocument>
     );
 }

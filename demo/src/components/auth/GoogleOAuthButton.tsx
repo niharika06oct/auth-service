@@ -1,35 +1,21 @@
+import { useState } from 'react';
 import { motion, type MotionProps } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useAuthAction } from '@/features/auth/use-auth-action';
 import { useMotion } from '@/lib/motion-provider';
 
 export function GoogleOAuthButton() {
-    const googleSignInAction = useAuthAction();
+    const [navigating, setNavigating] = useState(false);
     const googleEnabled = import.meta.env.VITE_GOOGLE_ENABLED !== 'false';
     const { variants } = useMotion();
 
-    const handleGoogleSignIn = async () => {
-        await googleSignInAction.run(
-            async () => {
-                return { error: null };
-            },
-            {
-                errorTitle: 'Google sign-in failed',
-                silentSuccess: true,
-                onSuccess: () => {
-                    // Navigate to the custom tenantGoogleOAuth endpoint. The Vite proxy (dev)
-                    // and the production reverse proxy both route /api/auth/* to the auth-service,
-                    // so this path works identically in both environments.
-                    const callbackURL = `${window.location.origin}/dashboard`;
-                    window.location.href = `/api/auth/sign-in/google?callbackURL=${encodeURIComponent(callbackURL)}`;
-                },
-            }
-        );
-
+    const handleGoogleSignIn = () => {
+        setNavigating(true);
         // Navigate to the custom tenantGoogleOAuth endpoint. The Vite proxy (dev)
         // and the production reverse proxy both route /api/auth/* to the auth-service,
         // so this path works identically in both environments.
+        const callbackURL = `${window.location.origin}/dashboard`;
+        window.location.href = `/api/auth/sign-in/google?callbackURL=${encodeURIComponent(callbackURL)}`;
     };
 
     if (!googleEnabled) {
@@ -63,9 +49,9 @@ export function GoogleOAuthButton() {
                     size="lg"
                     className="w-full gap-3"
                     onClick={handleGoogleSignIn}
-                    disabled={googleSignInAction.loading}
+                    disabled={navigating}
                 >
-                    {googleSignInAction.loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+                    {navigating ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
                     Continue with Google
                 </Button>
             </motion.div>
