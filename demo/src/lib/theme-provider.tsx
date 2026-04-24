@@ -1,58 +1,88 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { THEMES, ALL_THEME_CLASS_NAMES, DEFAULT_THEME_ID, type ThemeId, type ThemeMode } from './themes';
+import {
+    DESIGN_SYSTEMS,
+    THEME_MODES,
+    ALL_DS_CLASS_NAMES,
+    DEFAULT_DESIGN_SYSTEM,
+    DEFAULT_MODE,
+    migrateLegacyThemeId,
+    type DesignSystemId,
+    type ThemeMode,
+} from './themes';
 
-const STORAGE_KEY = 'theme';
+const DS_KEY = 'design-system';
+const MODE_KEY = 'theme-mode';
+const LEGACY_KEY = 'theme';
 
-function getSystemTheme(): ThemeId {
-    if (typeof window === 'undefined') return DEFAULT_THEME_ID;
+function readSystemMode(): ThemeMode {
+    if (typeof window === 'undefined') return DEFAULT_MODE;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-function readStoredTheme(): ThemeId | null {
+function readInitial(): { designSystem: DesignSystemId; mode: ThemeMode } {
     try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored && stored in THEMES) return stored as ThemeId;
+        const storedDs = localStorage.getItem(DS_KEY);
+        const storedMode = localStorage.getItem(MODE_KEY);
+        if (storedDs && storedDs in DESIGN_SYSTEMS && storedMode && storedMode in THEME_MODES) {
+            return { designSystem: storedDs as DesignSystemId, mode: storedMode as ThemeMode };
+        }
+        // Fall back to legacy single-axis key if present
+        const legacy = localStorage.getItem(LEGACY_KEY);
+        if (legacy) {
+            const migrated = migrateLegacyThemeId(legacy);
+            if (migrated) return migrated;
+        }
     } catch {
-        // localStorage may be unavailable in some environments
+        // localStorage may be unavailable
     }
-    return null;
+    return { designSystem: DEFAULT_DESIGN_SYSTEM, mode: readSystemMode() };
 }
 
-function applyTheme(themeId: ThemeId) {
+function applyClasses(designSystem: DesignSystemId, mode: ThemeMode) {
     const root = document.documentElement;
-    root.classList.remove(...ALL_THEME_CLASS_NAMES);
-    const className = THEMES[themeId].className;
-    if (className) root.classList.add(className);
+    root.classList.remove(...ALL_DS_CLASS_NAMES, 'dark');
+    const dsClass = DESIGN_SYSTEMS[designSystem].className;
+    if (dsClass) root.classList.add(dsClass);
+    if (mode === 'dark') root.classList.add('dark');
 }
 
 interface ThemeContextValue {
-    themeId: ThemeId;
+    designSystem: DesignSystemId;
+    mode: ThemeMode;
     resolvedMode: ThemeMode;
-    setTheme: (id: ThemeId) => void;
-    availableThemes: typeof THEMES;
+    setDesignSystem: (id: DesignSystemId) => void;
+    setMode: (mode: ThemeMode) => void;
+    availableDesignSystems: typeof DESIGN_SYSTEMS;
+    availableModes: typeof THEME_MODES;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-    const [themeId, setThemeId] = useState<ThemeId>(() => readStoredTheme() ?? getSystemTheme());
+    const [{ designSystem, mode }, setState] = useState(readInitial);
 
     useEffect(() => {
-        applyTheme(themeId);
+        applyClasses(designSystem, mode);
         try {
-            localStorage.setItem(STORAGE_KEY, themeId);
+            localStorage.setItem(DS_KEY, designSystem);
+            localStorage.setItem(MODE_KEY, mode);
+            // Clean up legacy key so migration runs only once
+            localStorage.removeItem(LEGACY_KEY);
         } catch {
-            // localStorage may be unavailable in some environments
+            // localStorage may be unavailable
         }
-    }, [themeId]);
+    }, [designSystem, mode]);
 
     return (
         <ThemeContext.Provider
             value={{
-                themeId,
-                resolvedMode: THEMES[themeId].mode,
-                setTheme: setThemeId,
-                availableThemes: THEMES,
+                designSystem,
+                mode,
+                resolvedMode: mode,
+                setDesignSystem: (id) => setState((s) => ({ ...s, designSystem: id })),
+                setMode: (m) => setState((s) => ({ ...s, mode: m })),
+                availableDesignSystems: DESIGN_SYSTEMS,
+                availableModes: THEME_MODES,
             }}
         >
             {children}

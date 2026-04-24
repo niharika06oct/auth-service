@@ -16,7 +16,7 @@ import { useTheme } from '@/lib/theme-provider';
 import { useMotion } from '@/lib/motion-provider';
 
 export function ThemeSwitcher() {
-    const { themeId, setTheme, availableThemes } = useTheme();
+    const { designSystem, mode, setDesignSystem, setMode, availableDesignSystems, availableModes } = useTheme();
     const { presetId, setPreset, availablePresets } = useMotion();
 
     return (
@@ -27,22 +27,43 @@ export function ThemeSwitcher() {
                 </Button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" className="w-44">
-                {/* Color theme submenu */}
+            <DropdownMenuContent align="end" className="w-48">
+                {/* Design system submenu */}
                 <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
-                        <span>Theme</span>
+                        <span>Design system</span>
                     </DropdownMenuSubTrigger>
                     <DropdownMenuSubContent>
-                        <DropdownMenuLabel>Color theme</DropdownMenuLabel>
+                        <DropdownMenuLabel>Design system</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuRadioGroup
-                            value={themeId}
-                            onValueChange={(v) => setTheme(v as Parameters<typeof setTheme>[0])}
+                            value={designSystem}
+                            onValueChange={(v) => setDesignSystem(v as Parameters<typeof setDesignSystem>[0])}
                         >
-                            {Object.values(availableThemes).map((theme) => (
-                                <DropdownMenuRadioItem key={theme.id} value={theme.id}>
-                                    {theme.label}
+                            {Object.values(availableDesignSystems).map((ds) => (
+                                <DropdownMenuRadioItem key={ds.id} value={ds.id}>
+                                    {ds.label}
+                                </DropdownMenuRadioItem>
+                            ))}
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuSubContent>
+                </DropdownMenuSub>
+
+                {/* Mode submenu */}
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                        <span>Mode</span>
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                        <DropdownMenuLabel>Mode</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuRadioGroup
+                            value={mode}
+                            onValueChange={(v) => setMode(v as Parameters<typeof setMode>[0])}
+                        >
+                            {Object.values(availableModes).map((m) => (
+                                <DropdownMenuRadioItem key={m.id} value={m.id}>
+                                    {m.label}
                                 </DropdownMenuRadioItem>
                             ))}
                         </DropdownMenuRadioGroup>
