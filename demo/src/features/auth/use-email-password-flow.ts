@@ -1,178 +1,124 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { authClient } from '@/lib/auth-client';
 import { toast } from '@/hooks/use-toast';
-import { isPasswordValid } from './constants';
-import { useAuthAction } from './use-auth-action';
+import { AuthActionError, isAuthErrorCode, runAuthCall, toastAuthError } from './auth-mutation';
 
 export type EmailAuthMode = 'signin' | 'signup' | 'reset';
-
-type AuthErrorLike = { message?: string; code?: string } | null | undefined;
-
-function getErrorCode(error: AuthErrorLike): string | undefined {
-    return typeof error?.code === 'string' ? error.code : undefined;
-}
 
 export function useEmailPasswordFlow() {
     const router = useRouter();
     const [mode, setMode] = useState<EmailAuthMode>('signin');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [name, setName] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [resetSent, setResetSent] = useState(false);
     const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
 
-    const primaryAction = useAuthAction();
-    const resendAction = useAuthAction();
+    const signInMutation = useMutation({
+        mutationFn: (vars: { email: string; password: string }) =>
+            runAuthCall(() => authClient.signIn.email(vars)),
+    });
 
-    const passwordValid = useMemo(() => isPasswordValid(password), [password]);
+    const signUpMutation = useMutation({
+        mutationFn: (vars: { email: string; password: string; name: string }) =>
+            runAuthCall(() => authClient.signUp.email(vars)),
+    });
 
-    const handleResendVerification = async () => {
-        if (!verificationEmail) return;
-        await resendAction.run(
-            () =>
-                authClient.sendVerificationEmail({
-                    email: verificationEmail,
-                    callbackURL: '/dashboard',
-                }),
-            {
-                errorTitle: 'Could not resend',
-                successTitle: 'Email sent',
-                successDescription: 'Check your inbox for a new verification link.',
+    const requestResetMutation = useMutation({
+        mutationFn: (vars: { email: string }) =>
+            runAuthCall(() =>
+                authClient.requestPasswordReset({ email: vars.email, redirectTo: '/login' })
+            ),
+    });
+
+    const resendVerificationMutation = useMutation({
+        mutationFn: (vars: { email: string }) =>
+            runAuthCall(() =>
+                authClient.sendVerificationEmail({ email: vars.email, callbackURL: '/dashboard' })
+            ),
+    });
+
+    const signIn = async ({ email, password }: { email: string; password: string }) => {
+        try {
+            await signInMutation.mutateAsync({ email, password });
+            await router.navigate({ to: '/dashboard' });
+        } catch (err) {
+            if (isAuthErrorCode(err, 'EMAIL_NOT_VERIFIED')) {
+                setVerificationEmail(email);
+                return;
             }
-        );
-    };
-
-    const handleSignIn = async () => {
-        const { result } = await primaryAction.run(
-            () =>
-                authClient.signIn.email({
-                    email,
-                    password,
-                }),
-            {
-                errorTitle: 'Sign in failed',
-                silentSuccess: true,
-                onError: ({ error }) => {
-                    const code = getErrorCode(error);
-                    if (code === 'EMAIL_NOT_VERIFIED') {
-                        setVerificationEmail(email);
-                        return true;
-                    }
-                    return false;
-                },
-            }
-        );
-
-        const code = getErrorCode(result.error);
-        if (code === 'INVALID_EMAIL_OR_PASSWORD') {
-            const signUpResult = await primaryAction.run(
-                () =>
-                    authClient.signUp.email({
+            if (isAuthErrorCode(err, 'INVALID_EMAIL_OR_PASSWORD')) {
+                try {
+                    await signUpMutation.mutateAsync({
                         email,
                         password,
                         name: email.split('@')[0],
-                    }),
-                {
-                    errorTitle: 'Sign in failed',
-                    silentSuccess: true,
-                    onError: ({ error }) => {
-                        if (getErrorCode(error) === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
-                            toast({
-                                title: 'Sign in failed',
-                                description: 'Invalid email or password',
-                                variant: 'destructive',
-                            });
-                            return true;
-                        }
-                        return false;
-                    },
+                    });
+                    toast({
+                        title: 'Account created',
+                        description: 'Check your email to verify your address before signing in.',
+                    });
+                    setVerificationEmail(email);
+                    return;
+                } catch (signUpErr) {
+                    if (isAuthErrorCode(signUpErr, 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL')) {
+                        toastAuthError(new AuthActionError('Invalid email or password'), 'Sign in failed');
+                        return;
+                    }
+                    toastAuthError(signUpErr, 'Sign in failed');
+                    return;
                 }
-            );
+            }
+            toastAuthError(err, 'Sign in failed');
+        }
+    };
 
-            if (!signUpResult.ok) return;
-
-            toast({
-                title: 'Account created',
-                description: 'Check your email to verify your address before signing in.',
-            });
+    const signUp = async ({ email, password, name }: { email: string; password: string; name: string }) => {
+        try {
+            await signUpMutation.mutateAsync({ email, password, name });
+            toast({ title: 'Account created!', description: 'Check your email to verify your address.' });
             setVerificationEmail(email);
-            return;
-        }
-
-        if (!result.error) {
-            await router.navigate({ to: '/dashboard' });
+        } catch (err) {
+            toastAuthError(err, 'Sign up failed');
         }
     };
 
-    const handleSignUp = async () => {
-        if (!passwordValid) {
-            toast({
-                title: 'Weak password',
-                description: 'Please meet all password requirements before continuing.',
-                variant: 'destructive',
-            });
-            return;
-        }
-
-        const { ok } = await primaryAction.run(
-            () =>
-                authClient.signUp.email({
-                    email,
-                    password,
-                    name,
-                }),
-            {
-                errorTitle: 'Sign up failed',
-                silentSuccess: true,
-            }
-        );
-
-        if (!ok) return;
-        toast({ title: 'Account created!', description: 'Check your email to verify your address.' });
-        setVerificationEmail(email);
-    };
-
-    const handleReset = async () => {
-        const { ok } = await primaryAction.run(
-            () =>
-                authClient.requestPasswordReset({
-                    email,
-                    redirectTo: '/login',
-                }),
-            {
-                errorTitle: 'Reset failed',
-                silentSuccess: true,
-            }
-        );
-
-        if (ok) {
+    const requestReset = async ({ email }: { email: string }) => {
+        try {
+            await requestResetMutation.mutateAsync({ email });
             setResetSent(true);
+        } catch (err) {
+            toastAuthError(err, 'Reset failed');
         }
     };
+
+    const resendVerification = async () => {
+        if (!verificationEmail) return;
+        try {
+            await resendVerificationMutation.mutateAsync({ email: verificationEmail });
+            toast({ title: 'Email sent', description: 'Check your inbox for a new verification link.' });
+        } catch (err) {
+            toastAuthError(err, 'Could not resend');
+        }
+    };
+
+    const loading =
+        signInMutation.isPending || signUpMutation.isPending || requestResetMutation.isPending;
 
     return {
         mode,
         setMode,
-        email,
-        setEmail,
-        password,
-        setPassword,
-        name,
-        setName,
         showPassword,
         setShowPassword,
         resetSent,
         setResetSent,
         verificationEmail,
         setVerificationEmail,
-        passwordValid,
-        loading: primaryAction.loading,
-        resending: resendAction.loading,
-        handleSignIn,
-        handleSignUp,
-        handleReset,
-        handleResendVerification,
+        signIn,
+        signUp,
+        requestReset,
+        resendVerification,
+        loading,
+        resending: resendVerificationMutation.isPending,
     };
 }

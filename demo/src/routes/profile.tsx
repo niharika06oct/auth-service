@@ -1,10 +1,15 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useState } from 'react';
 import { motion, type MotionProps } from 'motion/react';
+import { useForm } from '@tanstack/react-form';
+import { useMutation } from '@tanstack/react-query';
+import { z } from 'zod';
 import { QRCodeSVG } from 'qrcode.react';
 import { Loader2, ShieldCheck, ShieldOff, Copy, Check, LogOut } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { useSessionActions } from '@/features/auth/use-session-actions';
+import { useTwoFactorManagement } from '@/features/auth/use-two-factor-flow';
+import { runAuthCall, toastAuthError } from '@/features/auth/auth-mutation';
 import { getSessionServerFn } from '@/lib/server-session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +27,8 @@ export const Route = createFileRoute('/profile')({
     },
     component: ProfilePage,
 });
+
+type ClientSession = NonNullable<ReturnType<typeof authClient.useSession>['data']>;
 
 function ProfilePage() {
     const { data: session, isPending } = authClient.useSession();
@@ -61,21 +68,27 @@ function ProfilePage() {
     );
 }
 
-function UserInfoCard({ session }: { session: NonNullable<ReturnType<typeof authClient.useSession>['data']> }) {
-    const [name, setName] = useState(session.user.name ?? '');
-    const [saving, setSaving] = useState(false);
+const userInfoSchema = z.object({
+    name: z.string().min(1, 'Name is required'),
+});
 
-    const handleSave = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSaving(true);
-        const { error } = await authClient.updateUser({ name });
-        setSaving(false);
-        if (error) {
-            toast({ title: 'Update failed', description: error.message, variant: 'destructive' });
-        } else {
-            toast({ title: 'Profile updated' });
-        }
-    };
+function UserInfoCard({ session }: { session: ClientSession }) {
+    const updateUserMutation = useMutation({
+        mutationFn: (vars: { name: string }) => runAuthCall(() => authClient.updateUser(vars)),
+    });
+
+    const form = useForm({
+        defaultValues: { name: session.user.name ?? '' },
+        validators: { onChange: userInfoSchema },
+        onSubmit: async ({ value }) => {
+            try {
+                await updateUserMutation.mutateAsync({ name: value.name });
+                toast({ title: 'Profile updated' });
+            } catch (err) {
+                toastAuthError(err, 'Update failed');
+            }
+        },
+    });
 
     return (
         <Card>
@@ -84,24 +97,47 @@ function UserInfoCard({ session }: { session: NonNullable<ReturnType<typeof auth
                 <CardDescription>Update your display name.</CardDescription>
             </CardHeader>
             <CardContent>
-                <form onSubmit={handleSave} className="space-y-4">
-                    <div className="space-y-1.5">
-                        <Label htmlFor="profile-name">Name</Label>
-                        <Input
-                            id="profile-name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="Your name"
-                        />
-                    </div>
+                <form
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        void form.handleSubmit();
+                    }}
+                    className="space-y-4"
+                >
+                    <form.Field
+                        name="name"
+                        children={(field) => (
+                            <div className="space-y-1.5">
+                                <Label htmlFor={field.name}>Name</Label>
+                                <Input
+                                    id={field.name}
+                                    value={field.state.value}
+                                    onBlur={field.handleBlur}
+                                    onChange={(e) => field.handleChange(e.target.value)}
+                                    placeholder="Your name"
+                                />
+                            </div>
+                        )}
+                    />
                     <div className="space-y-1.5">
                         <Label>Email</Label>
                         <Input value={session.user.email ?? '—'} disabled />
                     </div>
-                    <Button type="submit" size="sm" disabled={saving}>
-                        {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                        Save changes
-                    </Button>
+                    <form.Subscribe
+                        selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
+                        children={({ canSubmit, isSubmitting }) => (
+                            <Button
+                                type="submit"
+                                size="sm"
+                                disabled={updateUserMutation.isPending || isSubmitting || !canSubmit}
+                            >
+                                {(updateUserMutation.isPending || isSubmitting) && (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                )}
+                                Save changes
+                            </Button>
+                        )}
+                    />
                 </form>
             </CardContent>
         </Card>
@@ -110,60 +146,69 @@ function UserInfoCard({ session }: { session: NonNullable<ReturnType<typeof auth
 
 type TwoFAStep = 'idle' | 'qr' | 'verify' | 'backup';
 
-function TwoFactorCard({ session }: { session: NonNullable<ReturnType<typeof authClient.useSession>['data']> }) {
+const passwordOnlySchema = z.object({
+    password: z.string().min(1, 'Password is required'),
+});
+
+const totpCodeSchema = z.object({
+    code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code'),
+});
+
+function TwoFactorCard({ session }: { session: ClientSession }) {
     const isEnabled = session.user.twoFactorEnabled ?? false;
     const [step, setStep] = useState<TwoFAStep>('idle');
     const [totpUri, setTotpUri] = useState('');
     const [backupCodes, setBackupCodes] = useState<string[]>([]);
-    const [code, setCode] = useState('');
-    const [password, setPassword] = useState('');
-    const [loading, setLoading] = useState(false);
     const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
     const { variants } = useMotion();
 
-    const handleEnable = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        const { data, error } = await authClient.twoFactor.enable({ password });
-        setLoading(false);
-        if (error || !data) {
-            toast({ title: 'Failed to enable 2FA', description: error?.message, variant: 'destructive' });
-        } else {
-            setTotpUri(data.totpURI);
-            setStep('qr');
-        }
-    };
+    const { enableMutation, verifyEnableMutation, disableMutation } = useTwoFactorManagement();
 
-    const handleVerifyEnable = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        const { data, error } = await authClient.twoFactor.verifyTotp({ code });
-        setLoading(false);
-        if (error) {
-            toast({ title: 'Verification failed', description: error.message, variant: 'destructive' });
-            setCode('');
-        } else {
-            setBackupCodes((data as { backupCodes?: string[] })?.backupCodes ?? []);
-            setStep('backup');
-        }
-    };
+    const enableForm = useForm({
+        defaultValues: { password: '' },
+        validators: { onChange: passwordOnlySchema },
+        onSubmit: async ({ value }) => {
+            try {
+                const data = await enableMutation.mutateAsync({ password: value.password });
+                setTotpUri(data.totpURI);
+                setStep('qr');
+                enableForm.reset();
+            } catch (err) {
+                toastAuthError(err, 'Failed to enable 2FA');
+            }
+        },
+    });
 
-    const handleDisable = async () => {
-        if (!password) {
-            toast({ title: 'Enter your password to disable 2FA', variant: 'destructive' });
-            return;
-        }
-        setLoading(true);
-        const { error } = await authClient.twoFactor.disable({ password });
-        setLoading(false);
-        if (error) {
-            toast({ title: 'Failed to disable 2FA', description: error.message, variant: 'destructive' });
-        } else {
-            toast({ title: '2FA disabled' });
-            setStep('idle');
-            setPassword('');
-        }
-    };
+    const verifyForm = useForm({
+        defaultValues: { code: '' },
+        validators: { onChange: totpCodeSchema },
+        onSubmit: async ({ value }) => {
+            try {
+                const data = await verifyEnableMutation.mutateAsync({ code: value.code });
+                setBackupCodes(data?.backupCodes ?? []);
+                setStep('backup');
+                verifyForm.reset();
+            } catch (err) {
+                toastAuthError(err, 'Verification failed');
+                verifyForm.setFieldValue('code', '');
+            }
+        },
+    });
+
+    const disableForm = useForm({
+        defaultValues: { password: '' },
+        validators: { onChange: passwordOnlySchema },
+        onSubmit: async ({ value }) => {
+            try {
+                await disableMutation.mutateAsync({ password: value.password });
+                toast({ title: '2FA disabled' });
+                setStep('idle');
+                disableForm.reset();
+            } catch (err) {
+                toastAuthError(err, 'Failed to disable 2FA');
+            }
+        },
+    });
 
     const copyBackupCode = (code: string, index: number) => {
         navigator.clipboard.writeText(code);
@@ -184,23 +229,35 @@ function TwoFactorCard({ session }: { session: NonNullable<ReturnType<typeof aut
             </CardHeader>
             <CardContent className="space-y-4">
                 {step === 'idle' && !isEnabled && (
-                    <form onSubmit={handleEnable} className="space-y-3">
+                    <form
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void enableForm.handleSubmit();
+                        }}
+                        className="space-y-3"
+                    >
                         <p className="text-sm text-muted-foreground">
                             Enable 2FA to require an authenticator app code at every sign-in.
                         </p>
-                        <div className="space-y-1.5">
-                            <Label htmlFor="2fa-password">Confirm password</Label>
-                            <Input
-                                id="2fa-password"
-                                type="password"
-                                placeholder="Your current password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                            />
-                        </div>
-                        <Button type="submit" size="sm" className="gap-2" disabled={loading}>
-                            {loading ? (
+                        <enableForm.Field
+                            name="password"
+                            children={(field) => (
+                                <div className="space-y-1.5">
+                                    <Label htmlFor={field.name}>Confirm password</Label>
+                                    <Input
+                                        id={field.name}
+                                        type="password"
+                                        placeholder="Your current password"
+                                        value={field.state.value}
+                                        onBlur={field.handleBlur}
+                                        onChange={(e) => field.handleChange(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                            )}
+                        />
+                        <Button type="submit" size="sm" className="gap-2" disabled={enableMutation.isPending}>
+                            {enableMutation.isPending ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
                                 <ShieldCheck className="h-4 w-4" />
@@ -218,25 +275,50 @@ function TwoFactorCard({ session }: { session: NonNullable<ReturnType<typeof aut
                         <div className="flex justify-center rounded-lg border bg-white p-4">
                             <QRCodeSVG value={totpUri} size={180} />
                         </div>
-                        <form onSubmit={handleVerifyEnable} className="space-y-3">
-                            <div className="space-y-1.5">
-                                <Label htmlFor="2fa-verify-code">Verification code</Label>
-                                <Input
-                                    id="2fa-verify-code"
-                                    type="text"
-                                    inputMode="numeric"
-                                    placeholder="123456"
-                                    maxLength={6}
-                                    value={code}
-                                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                                    className="text-center text-lg tracking-widest"
-                                    required
-                                />
-                            </div>
-                            <Button type="submit" size="sm" disabled={loading || code.length !== 6}>
-                                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                                Verify & activate
-                            </Button>
+                        <form
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                void verifyForm.handleSubmit();
+                            }}
+                            className="space-y-3"
+                        >
+                            <verifyForm.Field
+                                name="code"
+                                children={(field) => (
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor={field.name}>Verification code</Label>
+                                        <Input
+                                            id={field.name}
+                                            type="text"
+                                            inputMode="numeric"
+                                            placeholder="123456"
+                                            maxLength={6}
+                                            value={field.state.value}
+                                            onBlur={field.handleBlur}
+                                            onChange={(e) =>
+                                                field.handleChange(e.target.value.replace(/\D/g, '').slice(0, 6))
+                                            }
+                                            className="text-center text-lg tracking-widest"
+                                            required
+                                        />
+                                    </div>
+                                )}
+                            />
+                            <verifyForm.Subscribe
+                                selector={(state) => ({ canSubmit: state.canSubmit })}
+                                children={({ canSubmit }) => (
+                                    <Button
+                                        type="submit"
+                                        size="sm"
+                                        disabled={verifyEnableMutation.isPending || !canSubmit}
+                                    >
+                                        {verifyEnableMutation.isPending && (
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                        )}
+                                        Verify & activate
+                                    </Button>
+                                )}
+                            />
                         </form>
                     </motion.div>
                 )}
@@ -273,22 +355,34 @@ function TwoFactorCard({ session }: { session: NonNullable<ReturnType<typeof aut
                 )}
 
                 {isEnabled && step === 'idle' && (
-                    <div className="space-y-3">
+                    <form
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void disableForm.handleSubmit();
+                        }}
+                        className="space-y-3"
+                    >
                         <p className="text-sm text-muted-foreground">
                             2FA is active. You'll be required to enter a code from your authenticator app at sign-in.
                         </p>
                         <Separator />
                         <p className="text-sm font-medium text-destructive">Disable 2FA</p>
                         <div className="flex gap-2">
-                            <Input
-                                type="password"
-                                placeholder="Confirm password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="max-w-xs"
+                            <disableForm.Field
+                                name="password"
+                                children={(field) => (
+                                    <Input
+                                        type="password"
+                                        placeholder="Confirm password"
+                                        value={field.state.value}
+                                        onBlur={field.handleBlur}
+                                        onChange={(e) => field.handleChange(e.target.value)}
+                                        className="max-w-xs"
+                                    />
+                                )}
                             />
-                            <Button variant="destructive" size="sm" onClick={handleDisable} disabled={loading}>
-                                {loading ? (
+                            <Button type="submit" variant="destructive" size="sm" disabled={disableMutation.isPending}>
+                                {disableMutation.isPending ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />
                                 ) : (
                                     <ShieldOff className="h-4 w-4" />
@@ -296,7 +390,7 @@ function TwoFactorCard({ session }: { session: NonNullable<ReturnType<typeof aut
                                 Disable
                             </Button>
                         </div>
-                    </div>
+                    </form>
                 )}
             </CardContent>
         </Card>

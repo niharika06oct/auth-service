@@ -1,11 +1,15 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, type MotionProps } from 'motion/react';
+import { useForm } from '@tanstack/react-form';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 import { Shield, Key, AlertTriangle, Monitor, Trash2 } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { getSessionServerFn } from '@/lib/server-session';
-import { useAuthAction } from '@/features/auth/use-auth-action';
-import { PASSWORD_RULES } from '@/features/auth/constants';
+import { runAuthCall, toastAuthError } from '@/features/auth/auth-mutation';
+import { PASSWORD_RULES, isPasswordValid } from '@/features/auth/constants';
+import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -70,37 +74,41 @@ function SecurityPage() {
     );
 }
 
+const changePasswordSchema = z
+    .object({
+        currentPassword: z.string().min(1, 'Current password is required'),
+        newPassword: z.string().refine(isPasswordValid, 'Password does not meet requirements'),
+        confirmPassword: z.string(),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+        message: 'Passwords do not match',
+        path: ['confirmPassword'],
+    });
+
 function ChangePasswordCard() {
-    const [currentPassword, setCurrentPassword] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const { loading, run } = useAuthAction();
+    const changePasswordMutation = useMutation({
+        mutationFn: (vars: { currentPassword: string; newPassword: string }) =>
+            runAuthCall(() =>
+                authClient.changePassword({ ...vars, revokeOtherSessions: false })
+            ),
+    });
 
-    const passedRules = PASSWORD_RULES.filter((r) => r.test(newPassword)).length;
-    const strength = PASSWORD_RULES.length > 0 ? Math.round((passedRules / PASSWORD_RULES.length) * 100) : 0;
-
-    const mismatch = confirmPassword.length > 0 && newPassword !== confirmPassword;
-    const canSubmit = currentPassword && newPassword && confirmPassword && !mismatch && !loading;
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        await run(
-            () => authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: false }),
-            {
-                errorTitle: 'Password change failed',
-                successTitle: 'Password updated',
-                successDescription: 'Your password has been changed successfully.',
-                onSuccess: async () => {
-                    setCurrentPassword('');
-                    setNewPassword('');
-                    setConfirmPassword('');
-                },
+    const form = useForm({
+        defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
+        validators: { onChange: changePasswordSchema },
+        onSubmit: async ({ value }) => {
+            try {
+                await changePasswordMutation.mutateAsync({
+                    currentPassword: value.currentPassword,
+                    newPassword: value.newPassword,
+                });
+                toast({ title: 'Password updated', description: 'Your password has been changed successfully.' });
+                form.reset();
+            } catch (err) {
+                toastAuthError(err, 'Password change failed');
             }
-        );
-    };
-
-    const strengthLabel =
-        strength === 0 ? '' : strength < 40 ? 'Weak' : strength < 80 ? 'Fair' : strength < 100 ? 'Good' : 'Strong';
+        },
+    });
 
     return (
         <Card>
@@ -112,60 +120,107 @@ function ChangePasswordCard() {
                 <CardDescription>Choose a strong password with at least 12 characters.</CardDescription>
             </CardHeader>
             <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-1.5">
-                        <Label htmlFor="current-password">Current password</Label>
-                        <Input
-                            id="current-password"
-                            type="password"
-                            value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
-                            placeholder="••••••••"
-                            required
-                        />
-                    </div>
-
-                    <div className="space-y-1.5">
-                        <Label htmlFor="new-password">New password</Label>
-                        <Input
-                            id="new-password"
-                            type="password"
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            placeholder="••••••••"
-                            required
-                        />
-                        {newPassword.length > 0 && (
-                            <div className="space-y-1 pt-1">
-                                <div className="flex items-center justify-between">
-                                    <Progress value={strength} className="h-1.5 flex-1" />
-                                    <span className="ml-3 text-xs text-muted-foreground w-12 text-right">
-                                        {strengthLabel}
-                                    </span>
-                                </div>
+                <form
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        void form.handleSubmit();
+                    }}
+                    className="space-y-4"
+                >
+                    <form.Field
+                        name="currentPassword"
+                        children={(field) => (
+                            <div className="space-y-1.5">
+                                <Label htmlFor={field.name}>Current password</Label>
+                                <Input
+                                    id={field.name}
+                                    type="password"
+                                    value={field.state.value}
+                                    onBlur={field.handleBlur}
+                                    onChange={(e) => field.handleChange(e.target.value)}
+                                    placeholder="••••••••"
+                                    required
+                                />
                             </div>
                         )}
-                    </div>
+                    />
 
-                    <div className="space-y-1.5">
-                        <Label htmlFor="confirm-password">Confirm new password</Label>
-                        <Input
-                            id="confirm-password"
-                            type="password"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="••••••••"
-                            required
-                            className={mismatch ? 'border-destructive focus-visible:ring-destructive' : ''}
-                        />
-                        {mismatch && (
-                            <p className="text-xs text-destructive">Passwords do not match.</p>
+                    <form.Field
+                        name="newPassword"
+                        children={(field) => {
+                            const passedRules = PASSWORD_RULES.filter((r) => r.test(field.state.value)).length;
+                            const strength = PASSWORD_RULES.length > 0 ? Math.round((passedRules / PASSWORD_RULES.length) * 100) : 0;
+                            const strengthLabel =
+                                strength === 0
+                                    ? ''
+                                    : strength < 40
+                                      ? 'Weak'
+                                      : strength < 80
+                                        ? 'Fair'
+                                        : strength < 100
+                                          ? 'Good'
+                                          : 'Strong';
+                            return (
+                                <div className="space-y-1.5">
+                                    <Label htmlFor={field.name}>New password</Label>
+                                    <Input
+                                        id={field.name}
+                                        type="password"
+                                        value={field.state.value}
+                                        onBlur={field.handleBlur}
+                                        onChange={(e) => field.handleChange(e.target.value)}
+                                        placeholder="••••••••"
+                                        required
+                                    />
+                                    {field.state.value.length > 0 && (
+                                        <div className="space-y-1 pt-1">
+                                            <div className="flex items-center justify-between">
+                                                <Progress value={strength} className="h-1.5 flex-1" />
+                                                <span className="ml-3 text-xs text-muted-foreground w-12 text-right">
+                                                    {strengthLabel}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        }}
+                    />
+
+                    <form.Field
+                        name="confirmPassword"
+                        children={(field) => {
+                            const mismatchError = field.state.meta.errors.find(
+                                (err) => typeof err === 'object' && err && 'message' in err && (err as { message?: string }).message === 'Passwords do not match'
+                            );
+                            const showMismatch = field.state.value.length > 0 && Boolean(mismatchError);
+                            return (
+                                <div className="space-y-1.5">
+                                    <Label htmlFor={field.name}>Confirm new password</Label>
+                                    <Input
+                                        id={field.name}
+                                        type="password"
+                                        value={field.state.value}
+                                        onBlur={field.handleBlur}
+                                        onChange={(e) => field.handleChange(e.target.value)}
+                                        placeholder="••••••••"
+                                        required
+                                        className={showMismatch ? 'border-destructive focus-visible:ring-destructive' : ''}
+                                    />
+                                    {showMismatch && <p className="text-xs text-destructive">Passwords do not match.</p>}
+                                </div>
+                            );
+                        }}
+                    />
+
+                    <form.Subscribe
+                        selector={(state) => ({ canSubmit: state.canSubmit })}
+                        children={({ canSubmit }) => (
+                            <Button type="submit" size="sm" disabled={!canSubmit || changePasswordMutation.isPending}>
+                                {changePasswordMutation.isPending ? 'Updating…' : 'Update password'}
+                            </Button>
                         )}
-                    </div>
-
-                    <Button type="submit" size="sm" disabled={!canSubmit}>
-                        {loading ? 'Updating…' : 'Update password'}
-                    </Button>
+                    />
                 </form>
             </CardContent>
         </Card>
@@ -178,38 +233,33 @@ type SessionInfo = {
     ipAddress?: string | null;
     userAgent?: string | null;
     createdAt: string | Date;
-    isCurrent?: boolean;
 };
+
+const SESSIONS_QUERY_KEY = ['auth', 'sessions'] as const;
 
 function ActiveSessionsCard() {
     const { data: currentSession } = authClient.useSession();
-    const [sessions, setSessions] = useState<SessionInfo[] | null>(null);
-    const { run } = useAuthAction();
+    const queryClient = useQueryClient();
 
-    useEffect(() => {
-        authClient.listSessions().then(({ data }) => {
-            if (data) {
-                const currentToken = (currentSession as { session?: { token?: string } } | null)?.session?.token;
-                setSessions(
-                    data.map((s) => ({
-                        ...(s as unknown as SessionInfo),
-                        isCurrent: currentToken ? (s as unknown as { token?: string }).token === currentToken : false,
-                    }))
-                );
-            }
-        });
-    }, [currentSession]);
+    const sessionsQuery = useQuery({
+        queryKey: SESSIONS_QUERY_KEY,
+        queryFn: () => runAuthCall<SessionInfo[]>(() => authClient.listSessions()),
+    });
 
-    const handleRevoke = async (token: string) => {
-        await run(() => authClient.revokeSession({ token }), {
-            errorTitle: 'Could not revoke session',
-            successTitle: 'Session revoked',
-            silentSuccess: true,
-            onSuccess: async () => {
-                setSessions((prev) => prev?.filter((s) => s.token !== token) ?? null);
-            },
-        });
-    };
+    const revokeMutation = useMutation({
+        mutationFn: (token: string) => runAuthCall(() => authClient.revokeSession({ token })),
+        onSuccess: () => {
+            toast({ title: 'Session revoked' });
+            queryClient.invalidateQueries({ queryKey: SESSIONS_QUERY_KEY });
+        },
+        onError: (err) => toastAuthError(err, 'Could not revoke session'),
+    });
+
+    const currentToken = (currentSession as { session?: { token?: string } } | null)?.session?.token;
+    const sessions = sessionsQuery.data?.map((s) => ({
+        ...s,
+        isCurrent: currentToken ? s.token === currentToken : false,
+    }));
 
     return (
         <Card>
@@ -221,7 +271,7 @@ function ActiveSessionsCard() {
                 <CardDescription>Devices that are currently signed in to your account.</CardDescription>
             </CardHeader>
             <CardContent>
-                {sessions === null ? (
+                {sessionsQuery.isPending ? (
                     <div className="space-y-3">
                         {[0, 1, 2].map((i) => (
                             <div key={i} className="flex items-center justify-between gap-4">
@@ -233,7 +283,7 @@ function ActiveSessionsCard() {
                             </div>
                         ))}
                     </div>
-                ) : sessions.length === 0 ? (
+                ) : !sessions || sessions.length === 0 ? (
                     <p className="text-sm text-muted-foreground">No active sessions found.</p>
                 ) : (
                     <ScrollArea className="h-72">
@@ -281,7 +331,8 @@ function ActiveSessionsCard() {
                                             variant="outline"
                                             size="sm"
                                             className="shrink-0 text-destructive hover:text-destructive"
-                                            onClick={() => handleRevoke(session.token)}
+                                            onClick={() => revokeMutation.mutate(session.token)}
+                                            disabled={revokeMutation.isPending}
                                         >
                                             Revoke
                                         </Button>
@@ -298,18 +349,16 @@ function ActiveSessionsCard() {
 
 function DangerZoneCard() {
     const [confirmed, setConfirmed] = useState(false);
-    const { loading, run } = useAuthAction();
     const navigate = useNavigate();
 
-    const handleDelete = async () => {
-        await run(() => authClient.deleteUser(), {
-            errorTitle: 'Could not delete account',
-            successTitle: 'Account deleted',
-            onSuccess: async () => {
-                await navigate({ to: '/login' });
-            },
-        });
-    };
+    const deleteAccountMutation = useMutation({
+        mutationFn: () => runAuthCall(() => authClient.deleteUser()),
+        onSuccess: async () => {
+            toast({ title: 'Account deleted' });
+            await navigate({ to: '/login' });
+        },
+        onError: (err) => toastAuthError(err, 'Could not delete account'),
+    });
 
     return (
         <Card className="border-destructive/40">
@@ -322,11 +371,7 @@ function DangerZoneCard() {
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="flex items-center gap-3">
-                    <Switch
-                        id="delete-confirm"
-                        checked={confirmed}
-                        onCheckedChange={setConfirmed}
-                    />
+                    <Switch id="delete-confirm" checked={confirmed} onCheckedChange={setConfirmed} />
                     <Label htmlFor="delete-confirm" className="cursor-pointer text-sm">
                         I understand this will permanently delete my account
                     </Label>
@@ -351,10 +396,10 @@ function DangerZoneCard() {
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
                             <AlertDialogAction
                                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                onClick={handleDelete}
-                                disabled={loading}
+                                onClick={() => deleteAccountMutation.mutate()}
+                                disabled={deleteAccountMutation.isPending}
                             >
-                                {loading ? 'Deleting…' : 'Yes, delete my account'}
+                                {deleteAccountMutation.isPending ? 'Deleting…' : 'Yes, delete my account'}
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>

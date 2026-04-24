@@ -15,6 +15,15 @@ import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PlaygroundIndexRouteImport } from './routes/playground/index'
+import { Route as PlaygroundTypographyRouteImport } from './routes/playground/typography'
+import { Route as PlaygroundPatternsRouteImport } from './routes/playground/patterns'
+import { Route as PlaygroundOverlaysRouteImport } from './routes/playground/overlays'
+import { Route as PlaygroundFormsRouteImport } from './routes/playground/forms'
+import { Route as PlaygroundFeedbackRouteImport } from './routes/playground/feedback'
+import { Route as PlaygroundDataRouteImport } from './routes/playground/data'
+import { Route as PlaygroundComponentsRouteImport } from './routes/playground/components'
+import { Route as PlaygroundColorsRouteImport } from './routes/playground/colors'
 
 const SecurityRoute = SecurityRouteImport.update({
   id: '/security',
@@ -46,31 +55,102 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlaygroundIndexRoute = PlaygroundIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
+const PlaygroundTypographyRoute = PlaygroundTypographyRouteImport.update({
+  id: '/typography',
+  path: '/typography',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
+const PlaygroundPatternsRoute = PlaygroundPatternsRouteImport.update({
+  id: '/patterns',
+  path: '/patterns',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
+const PlaygroundOverlaysRoute = PlaygroundOverlaysRouteImport.update({
+  id: '/overlays',
+  path: '/overlays',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
+const PlaygroundFormsRoute = PlaygroundFormsRouteImport.update({
+  id: '/forms',
+  path: '/forms',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
+const PlaygroundFeedbackRoute = PlaygroundFeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
+const PlaygroundDataRoute = PlaygroundDataRouteImport.update({
+  id: '/data',
+  path: '/data',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
+const PlaygroundComponentsRoute = PlaygroundComponentsRouteImport.update({
+  id: '/components',
+  path: '/components',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
+const PlaygroundColorsRoute = PlaygroundColorsRouteImport.update({
+  id: '/colors',
+  path: '/colors',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
-  '/playground': typeof PlaygroundRoute
+  '/playground': typeof PlaygroundRouteWithChildren
   '/profile': typeof ProfileRoute
   '/security': typeof SecurityRoute
+  '/playground/colors': typeof PlaygroundColorsRoute
+  '/playground/components': typeof PlaygroundComponentsRoute
+  '/playground/data': typeof PlaygroundDataRoute
+  '/playground/feedback': typeof PlaygroundFeedbackRoute
+  '/playground/forms': typeof PlaygroundFormsRoute
+  '/playground/overlays': typeof PlaygroundOverlaysRoute
+  '/playground/patterns': typeof PlaygroundPatternsRoute
+  '/playground/typography': typeof PlaygroundTypographyRoute
+  '/playground/': typeof PlaygroundIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
-  '/playground': typeof PlaygroundRoute
   '/profile': typeof ProfileRoute
   '/security': typeof SecurityRoute
+  '/playground/colors': typeof PlaygroundColorsRoute
+  '/playground/components': typeof PlaygroundComponentsRoute
+  '/playground/data': typeof PlaygroundDataRoute
+  '/playground/feedback': typeof PlaygroundFeedbackRoute
+  '/playground/forms': typeof PlaygroundFormsRoute
+  '/playground/overlays': typeof PlaygroundOverlaysRoute
+  '/playground/patterns': typeof PlaygroundPatternsRoute
+  '/playground/typography': typeof PlaygroundTypographyRoute
+  '/playground': typeof PlaygroundIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
-  '/playground': typeof PlaygroundRoute
+  '/playground': typeof PlaygroundRouteWithChildren
   '/profile': typeof ProfileRoute
   '/security': typeof SecurityRoute
+  '/playground/colors': typeof PlaygroundColorsRoute
+  '/playground/components': typeof PlaygroundComponentsRoute
+  '/playground/data': typeof PlaygroundDataRoute
+  '/playground/feedback': typeof PlaygroundFeedbackRoute
+  '/playground/forms': typeof PlaygroundFormsRoute
+  '/playground/overlays': typeof PlaygroundOverlaysRoute
+  '/playground/patterns': typeof PlaygroundPatternsRoute
+  '/playground/typography': typeof PlaygroundTypographyRoute
+  '/playground/': typeof PlaygroundIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,8 +161,31 @@ export interface FileRouteTypes {
     | '/playground'
     | '/profile'
     | '/security'
+    | '/playground/colors'
+    | '/playground/components'
+    | '/playground/data'
+    | '/playground/feedback'
+    | '/playground/forms'
+    | '/playground/overlays'
+    | '/playground/patterns'
+    | '/playground/typography'
+    | '/playground/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/login' | '/playground' | '/profile' | '/security'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/profile'
+    | '/security'
+    | '/playground/colors'
+    | '/playground/components'
+    | '/playground/data'
+    | '/playground/feedback'
+    | '/playground/forms'
+    | '/playground/overlays'
+    | '/playground/patterns'
+    | '/playground/typography'
+    | '/playground'
   id:
     | '__root__'
     | '/'
@@ -91,13 +194,22 @@ export interface FileRouteTypes {
     | '/playground'
     | '/profile'
     | '/security'
+    | '/playground/colors'
+    | '/playground/components'
+    | '/playground/data'
+    | '/playground/feedback'
+    | '/playground/forms'
+    | '/playground/overlays'
+    | '/playground/patterns'
+    | '/playground/typography'
+    | '/playground/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
-  PlaygroundRoute: typeof PlaygroundRoute
+  PlaygroundRoute: typeof PlaygroundRouteWithChildren
   ProfileRoute: typeof ProfileRoute
   SecurityRoute: typeof SecurityRoute
 }
@@ -146,14 +258,105 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/playground/': {
+      id: '/playground/'
+      path: '/'
+      fullPath: '/playground/'
+      preLoaderRoute: typeof PlaygroundIndexRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
+    '/playground/typography': {
+      id: '/playground/typography'
+      path: '/typography'
+      fullPath: '/playground/typography'
+      preLoaderRoute: typeof PlaygroundTypographyRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
+    '/playground/patterns': {
+      id: '/playground/patterns'
+      path: '/patterns'
+      fullPath: '/playground/patterns'
+      preLoaderRoute: typeof PlaygroundPatternsRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
+    '/playground/overlays': {
+      id: '/playground/overlays'
+      path: '/overlays'
+      fullPath: '/playground/overlays'
+      preLoaderRoute: typeof PlaygroundOverlaysRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
+    '/playground/forms': {
+      id: '/playground/forms'
+      path: '/forms'
+      fullPath: '/playground/forms'
+      preLoaderRoute: typeof PlaygroundFormsRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
+    '/playground/feedback': {
+      id: '/playground/feedback'
+      path: '/feedback'
+      fullPath: '/playground/feedback'
+      preLoaderRoute: typeof PlaygroundFeedbackRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
+    '/playground/data': {
+      id: '/playground/data'
+      path: '/data'
+      fullPath: '/playground/data'
+      preLoaderRoute: typeof PlaygroundDataRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
+    '/playground/components': {
+      id: '/playground/components'
+      path: '/components'
+      fullPath: '/playground/components'
+      preLoaderRoute: typeof PlaygroundComponentsRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
+    '/playground/colors': {
+      id: '/playground/colors'
+      path: '/colors'
+      fullPath: '/playground/colors'
+      preLoaderRoute: typeof PlaygroundColorsRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
   }
 }
+
+interface PlaygroundRouteChildren {
+  PlaygroundColorsRoute: typeof PlaygroundColorsRoute
+  PlaygroundComponentsRoute: typeof PlaygroundComponentsRoute
+  PlaygroundDataRoute: typeof PlaygroundDataRoute
+  PlaygroundFeedbackRoute: typeof PlaygroundFeedbackRoute
+  PlaygroundFormsRoute: typeof PlaygroundFormsRoute
+  PlaygroundOverlaysRoute: typeof PlaygroundOverlaysRoute
+  PlaygroundPatternsRoute: typeof PlaygroundPatternsRoute
+  PlaygroundTypographyRoute: typeof PlaygroundTypographyRoute
+  PlaygroundIndexRoute: typeof PlaygroundIndexRoute
+}
+
+const PlaygroundRouteChildren: PlaygroundRouteChildren = {
+  PlaygroundColorsRoute: PlaygroundColorsRoute,
+  PlaygroundComponentsRoute: PlaygroundComponentsRoute,
+  PlaygroundDataRoute: PlaygroundDataRoute,
+  PlaygroundFeedbackRoute: PlaygroundFeedbackRoute,
+  PlaygroundFormsRoute: PlaygroundFormsRoute,
+  PlaygroundOverlaysRoute: PlaygroundOverlaysRoute,
+  PlaygroundPatternsRoute: PlaygroundPatternsRoute,
+  PlaygroundTypographyRoute: PlaygroundTypographyRoute,
+  PlaygroundIndexRoute: PlaygroundIndexRoute,
+}
+
+const PlaygroundRouteWithChildren = PlaygroundRoute._addFileChildren(
+  PlaygroundRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
-  PlaygroundRoute: PlaygroundRoute,
+  PlaygroundRoute: PlaygroundRouteWithChildren,
   ProfileRoute: ProfileRoute,
   SecurityRoute: SecurityRoute,
 }
