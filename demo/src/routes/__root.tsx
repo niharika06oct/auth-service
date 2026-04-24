@@ -18,10 +18,11 @@ import '@/styles/globals.css';
 
 /**
  * Inline script that runs synchronously before first paint to prevent FOUC.
- * It reads the stored theme and applies the correct class to <html> immediately,
- * matching the logic in ThemeProvider. Must be updated whenever THEMES registry grows.
+ * Reads (design-system, theme-mode) from localStorage (with legacy `theme` key
+ * migration) and applies matching classes to <html>. Must stay in sync with
+ * ThemeProvider in src/lib/theme-provider.tsx.
  */
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t!=='light')document.documentElement.classList.add(t==='dark'?'dark':'theme-'+t);}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var ds=localStorage.getItem('design-system');var m=localStorage.getItem('theme-mode');if(!ds||!m){var legacy=localStorage.getItem('theme');var map={light:['default','light'],dark:['default','dark'],notion:['notion','light'],linear:['linear','dark'],vercel:['vercel','light'],mastercard:['mastercard','light']};if(legacy&&map[legacy]){ds=ds||map[legacy][0];m=m||map[legacy][1];}}if(!m)m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!ds)ds='default';var r=document.documentElement;if(ds!=='default')r.classList.add('ds-'+ds);if(m==='dark')r.classList.add('dark');}catch(e){}})();`;
 
 export const Route = createRootRoute({
     beforeLoad: async () => {

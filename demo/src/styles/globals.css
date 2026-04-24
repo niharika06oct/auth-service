@@ -11,13 +11,27 @@
 @custom-variant dark (&:is(.dark *));
 
 /**
- * Expose every CSS custom property as a Tailwind utility.
- * Values are referenced directly (no hsl() wrapper) because the tokens
- * are now full oklch() colors, not bare component triples.
+ * Theming has TWO orthogonal axes:
+ *   1. Design system — default | ds-notion | ds-linear | ds-vercel | ds-mastercard
+ *   2. Mode          — light | dark
+ * Applied to <html> as up to two classes (e.g. `<html class="ds-notion dark">`).
  *
- * This is the only file that maps token names → Tailwind class names.
- * Adding a new color: define it in :root / .dark below, then add a line here.
+ * Cascade authoring below is order-sensitive:
+ *   :root            → default light
+ *   .dark            → default dark (overrides :root when .dark is on <html>)
+ *   .ds-<brand>      → brand light (SELF-CONTAINED; must redeclare every token it cares about
+ *                       because .dark may still be applied. Source-order wins at equal specificity.)
+ *   .ds-<brand>.dark → brand dark (higher specificity — final word when both classes present)
+ *
+ * Adding a new brand: add entry to DESIGN_SYSTEMS in src/lib/themes.ts, then add
+ * `.ds-<id>` and `.ds-<id>.dark` blocks below.
  */
+
+/* ---------------------------------------------------------------------------
+ * Tailwind theme mappings
+ *   • @theme inline — maps token names → CSS custom properties (runtime-resolvable)
+ *   • @theme        — declares scale values directly (overridable via :root cascade)
+ * --------------------------------------------------------------------------- */
 @theme inline {
     /* Core semantic colors */
     --color-background:           var(--background);
@@ -57,190 +71,352 @@
     --color-sidebar-border:             var(--sidebar-border);
     --color-sidebar-ring:               var(--sidebar-ring);
 
-    /* Border radius scale */
-    --radius-sm:  calc(var(--radius) * 0.6);
-    --radius-md:  calc(var(--radius) * 0.8);
-    --radius-lg:  var(--radius);
-    --radius-xl:  calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
-    --font-heading:           var(--font-sans);
-    --font-sans:           'Inter Variable', sans-serif;
+    --font-sans:    'Inter Variable', sans-serif;
+    --font-heading: var(--font-sans);
+}
+
+/**
+ * Scale tokens — radius & shadow.
+ * Plain @theme (not inline) → Tailwind generates utilities that reference
+ * var(--radius-md), var(--shadow-sm), etc., so themes can override per block.
+ */
+@theme {
+    --radius-xs:   4px;
+    --radius-sm:   6px;
+    --radius-md:   8px;
+    --radius-lg:   12px;
+    --radius-xl:   16px;
+    --radius-2xl:  20px;
+    --radius-3xl:  28px;
+    --radius-4xl:  36px;
+    --radius-pill: 9999px;
+
+    --shadow-xs: 0 0 0 1px oklch(0 0 0 / 5%);
+    --shadow-sm: 0 1px 2px oklch(0 0 0 / 6%), 0 0 0 1px oklch(0 0 0 / 5%);
+    --shadow-md: 0 4px 12px oklch(0 0 0 / 8%), 0 1px 2px oklch(0 0 0 / 5%);
+    --shadow-lg: 0 12px 32px oklch(0 0 0 / 12%), 0 2px 6px oklch(0 0 0 / 6%);
 }
 
 /* ---------------------------------------------------------------------------
- * Light theme (default)
- * Exported from shadcn theme creator — edit values here to change the palette.
+ * Default — light
  * --------------------------------------------------------------------------- */
 :root {
+    --radius:              0.625rem; /* legacy; some utilities still reference this */
+
     --background:           oklch(1 0 0);
     --foreground:           oklch(0.141 0.005 285.823);
-    --card:           oklch(1 0 0);
-    --card-foreground:           oklch(0.141 0.005 285.823);
-    --popover:           oklch(1 0 0);
-    --popover-foreground:           oklch(0.141 0.005 285.823);
-    --primary:           oklch(0.508 0.118 165.612);
-    --primary-foreground:           oklch(0.979 0.021 166.113);
-    --secondary:           oklch(0.967 0.001 286.375);
-    --secondary-foreground:           oklch(0.21 0.006 285.885);
-    --muted:           oklch(0.967 0.001 286.375);
-    --muted-foreground:           oklch(0.552 0.016 285.938);
-    --accent:           oklch(0.967 0.001 286.375);
-    --accent-foreground:           oklch(0.21 0.006 285.885);
-    --destructive:           oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.985 0 0); /* white — used by button/badge destructive variants */
-    --border:           oklch(0.92 0.004 286.32);
-    --input:           oklch(0.92 0.004 286.32);
-    --ring:           oklch(0.705 0.015 286.067);
-    --radius:           0.625rem;
+    --card:                 oklch(1 0 0);
+    --card-foreground:      oklch(0.141 0.005 285.823);
+    --popover:              oklch(1 0 0);
+    --popover-foreground:   oklch(0.141 0.005 285.823);
+    --primary:              oklch(0.508 0.118 165.612);
+    --primary-foreground:   oklch(0.979 0.021 166.113);
+    --secondary:            oklch(0.967 0.001 286.375);
+    --secondary-foreground: oklch(0.21 0.006 285.885);
+    --muted:                oklch(0.967 0.001 286.375);
+    --muted-foreground:     oklch(0.552 0.016 285.938);
+    --accent:               oklch(0.967 0.001 286.375);
+    --accent-foreground:    oklch(0.21 0.006 285.885);
+    --destructive:          oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.985 0 0);
+    --border:               oklch(0.92 0.004 286.32);
+    --input:                oklch(0.92 0.004 286.32);
+    --ring:                 oklch(0.705 0.015 286.067);
 
-    /* Chart */
-    --chart-1:           oklch(0.845 0.143 164.978);
-    --chart-2:           oklch(0.696 0.17 162.48);
-    --chart-3:           oklch(0.596 0.145 163.225);
-    --chart-4:           oklch(0.508 0.118 165.612);
-    --chart-5:           oklch(0.432 0.095 166.913);
+    --chart-1: oklch(0.845 0.143 164.978);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.596 0.145 163.225);
+    --chart-4: oklch(0.508 0.118 165.612);
+    --chart-5: oklch(0.432 0.095 166.913);
 
-    /* Sidebar */
-    --sidebar:           oklch(0.985 0 0);
+    --sidebar:                      oklch(0.985 0 0);
     --sidebar-foreground:           oklch(0.141 0.005 285.823);
-    --sidebar-primary:           oklch(0.596 0.145 163.225);
-    --sidebar-primary-foreground:           oklch(0.979 0.021 166.113);
-    --sidebar-accent:           oklch(0.967 0.001 286.375);
-    --sidebar-accent-foreground:           oklch(0.21 0.006 285.885);
-    --sidebar-border:           oklch(0.92 0.004 286.32);
-    --sidebar-ring:           oklch(0.705 0.015 286.067);
+    --sidebar-primary:              oklch(0.596 0.145 163.225);
+    --sidebar-primary-foreground:   oklch(0.979 0.021 166.113);
+    --sidebar-accent:               oklch(0.967 0.001 286.375);
+    --sidebar-accent-foreground:    oklch(0.21 0.006 285.885);
+    --sidebar-border:               oklch(0.92 0.004 286.32);
+    --sidebar-ring:                 oklch(0.705 0.015 286.067);
+
+    /* Surface treatments */
+    --overlay-bg:      oklch(0 0 0 / 40%);
+    --blur-popover:    12px;
+    --focus-ring-width: 3px;
+
+    /* Typography character */
+    --tracking-display: -0.015em;
+    --tracking-body:    0;
+    --weight-heading:   600;
+    --weight-body:      400;
+
+    /* Component padding */
+    --padding-card-x:  1.5rem;
+    --padding-card-y:  1.5rem;
+    --padding-dialog:  1.5rem;
+    --padding-popover: 0.25rem;
 }
 
 /* ---------------------------------------------------------------------------
- * Dark theme
- * Applied when <html> has class="dark" (set by ThemeProvider).
+ * Default — dark
  * --------------------------------------------------------------------------- */
 .dark {
     --background:           oklch(0.141 0.005 285.823);
     --foreground:           oklch(0.985 0 0);
-    --card:           oklch(0.21 0.006 285.885);
-    --card-foreground:           oklch(0.985 0 0);
-    --popover:           oklch(0.21 0.006 285.885);
-    --popover-foreground:           oklch(0.985 0 0);
-    --primary:           oklch(0.432 0.095 166.913);
-    --primary-foreground:           oklch(0.979 0.021 166.113);
-    --secondary:           oklch(0.274 0.006 286.033);
-    --secondary-foreground:           oklch(0.985 0 0);
-    --muted:           oklch(0.274 0.006 286.033);
-    --muted-foreground:           oklch(0.705 0.015 286.067);
-    --accent:           oklch(0.274 0.006 286.033);
-    --accent-foreground:           oklch(0.985 0 0);
-    --destructive:           oklch(0.704 0.191 22.216);
+    --card:                 oklch(0.21 0.006 285.885);
+    --card-foreground:      oklch(0.985 0 0);
+    --popover:              oklch(0.21 0.006 285.885);
+    --popover-foreground:   oklch(0.985 0 0);
+    --primary:              oklch(0.432 0.095 166.913);
+    --primary-foreground:   oklch(0.979 0.021 166.113);
+    --secondary:            oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted:                oklch(0.274 0.006 286.033);
+    --muted-foreground:     oklch(0.705 0.015 286.067);
+    --accent:               oklch(0.274 0.006 286.033);
+    --accent-foreground:    oklch(0.985 0 0);
+    --destructive:          oklch(0.704 0.191 22.216);
     --destructive-foreground: oklch(0.985 0 0);
-    --border:           oklch(1 0 0 / 10%);
-    --input:           oklch(1 0 0 / 15%);
-    --ring:           oklch(0.552 0.016 285.938);
+    --border:               oklch(1 0 0 / 10%);
+    --input:                oklch(1 0 0 / 15%);
+    --ring:                 oklch(0.552 0.016 285.938);
 
-    /* Chart */
-    --chart-1:           oklch(0.845 0.143 164.978);
-    --chart-2:           oklch(0.696 0.17 162.48);
-    --chart-3:           oklch(0.596 0.145 163.225);
-    --chart-4:           oklch(0.508 0.118 165.612);
-    --chart-5:           oklch(0.432 0.095 166.913);
+    --chart-1: oklch(0.845 0.143 164.978);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.596 0.145 163.225);
+    --chart-4: oklch(0.508 0.118 165.612);
+    --chart-5: oklch(0.432 0.095 166.913);
 
-    /* Sidebar */
-    --sidebar:           oklch(0.21 0.006 285.885);
+    --sidebar:                      oklch(0.21 0.006 285.885);
     --sidebar-foreground:           oklch(0.985 0 0);
-    --sidebar-primary:           oklch(0.696 0.17 162.48);
-    --sidebar-primary-foreground:           oklch(0.262 0.051 172.552);
-    --sidebar-accent:           oklch(0.274 0.006 286.033);
-    --sidebar-accent-foreground:           oklch(0.985 0 0);
-    --sidebar-border:           oklch(1 0 0 / 10%);
-    --sidebar-ring:           oklch(0.552 0.016 285.938);
+    --sidebar-primary:              oklch(0.696 0.17 162.48);
+    --sidebar-primary-foreground:   oklch(0.262 0.051 172.552);
+    --sidebar-accent:               oklch(0.274 0.006 286.033);
+    --sidebar-accent-foreground:    oklch(0.985 0 0);
+    --sidebar-border:               oklch(1 0 0 / 10%);
+    --sidebar-ring:                 oklch(0.552 0.016 285.938);
+
+    --overlay-bg: oklch(0 0 0 / 60%);
+
+    --shadow-xs: 0 0 0 1px oklch(1 0 0 / 8%);
+    --shadow-sm: 0 1px 2px oklch(0 0 0 / 40%), 0 0 0 1px oklch(1 0 0 / 6%);
+    --shadow-md: 0 6px 16px oklch(0 0 0 / 50%), 0 1px 2px oklch(0 0 0 / 30%);
+    --shadow-lg: 0 16px 40px oklch(0 0 0 / 60%), 0 2px 6px oklch(0 0 0 / 30%);
 }
 
-/* ---------------------------------------------------------------------------
- * Additional color themes go here as .theme-<id> { ... } blocks.
- * Only override the tokens that differ from :root — the rest inherit naturally.
- *
- * Each theme mirrors the token surface defined in `resources/design-system-inspiration/`.
- * Fonts fall back to the already-loaded Inter Variable when a brand-specific family
- * (Geist, Sofia Sans) isn't installed — so visual fidelity is approximate but palette,
- * radius, and typography rhythm all carry the brand identity.
- * --------------------------------------------------------------------------- */
+/* ===========================================================================
+ * Notion — warm neutrals, singular blue accent, soft layered shadows
+ * =========================================================================== */
 
-/* Notion — warm neutrals + singular blue accent (light) */
-.theme-notion {
-    --background:             oklch(0.965 0.003 75);          /* warm white #f6f5f4 */
-    --foreground:             oklch(0.18 0.003 70);            /* near-black rgba(0,0,0,0.95) */
-    --card:                   oklch(1 0 0);                    /* pure white */
-    --card-foreground:        oklch(0.18 0.003 70);
-    --popover:                oklch(1 0 0);
-    --popover-foreground:     oklch(0.18 0.003 70);
-    --primary:                oklch(0.58 0.17 252);            /* notion blue #0075de */
-    --primary-foreground:     oklch(1 0 0);
-    --secondary:              oklch(0.95 0.003 70);
-    --secondary-foreground:   oklch(0.18 0.003 70);
-    --muted:                  oklch(0.96 0.003 70);
-    --muted-foreground:       oklch(0.45 0.005 70);            /* warm gray #615d59 */
-    --accent:                 oklch(0.97 0.02 248);            /* badge blue bg #f2f9ff */
-    --accent-foreground:      oklch(0.52 0.17 250);            /* badge blue text #097fe8 */
-    --destructive:            oklch(0.6 0.2 42);               /* warning orange #dd5b00 */
+/* Notion — light */
+.ds-notion {
+    --radius:              0.75rem;
+
+    --background:           oklch(0.965 0.003 75);
+    --foreground:           oklch(0.18 0.003 70);
+    --card:                 oklch(1 0 0);
+    --card-foreground:      oklch(0.18 0.003 70);
+    --popover:              oklch(1 0 0);
+    --popover-foreground:   oklch(0.18 0.003 70);
+    --primary:              oklch(0.58 0.17 252);
+    --primary-foreground:   oklch(1 0 0);
+    --secondary:            oklch(0.95 0.003 70);
+    --secondary-foreground: oklch(0.18 0.003 70);
+    --muted:                oklch(0.96 0.003 70);
+    --muted-foreground:     oklch(0.45 0.005 70);
+    --accent:               oklch(0.97 0.02 248);
+    --accent-foreground:    oklch(0.52 0.17 250);
+    --destructive:          oklch(0.6 0.2 42);
     --destructive-foreground: oklch(1 0 0);
-    --border:                 oklch(0.9 0 0);                  /* whisper rgba(0,0,0,0.1) */
-    --input:                  oklch(0.9 0 0);
-    --ring:                   oklch(0.58 0.17 250);
-    --radius:                 0.75rem;                         /* 12px — notion card scale */
+    --border:               oklch(0 0 0 / 10%);
+    --input:                oklch(0 0 0 / 10%);
+    --ring:                 oklch(0.58 0.17 250);
 
-    /* Chart — Notion's semantic accent palette (teal/green/orange/pink/purple) */
-    --chart-1: oklch(0.58 0.17 252);    /* notion blue */
-    --chart-2: oklch(0.6 0.09 193);     /* teal #2a9d99 */
-    --chart-3: oklch(0.68 0.18 145);    /* green #1aae39 */
-    --chart-4: oklch(0.6 0.2 42);       /* orange #dd5b00 */
-    --chart-5: oklch(0.7 0.2 355);      /* pink #ff64c8 */
+    --chart-1: oklch(0.58 0.17 252);
+    --chart-2: oklch(0.6 0.09 193);
+    --chart-3: oklch(0.68 0.18 145);
+    --chart-4: oklch(0.6 0.2 42);
+    --chart-5: oklch(0.7 0.2 355);
 
-    /* Sidebar */
     --sidebar:                      oklch(0.965 0.003 75);
     --sidebar-foreground:           oklch(0.18 0.003 70);
     --sidebar-primary:              oklch(0.58 0.17 252);
     --sidebar-primary-foreground:   oklch(1 0 0);
     --sidebar-accent:               oklch(0.95 0.003 70);
     --sidebar-accent-foreground:    oklch(0.18 0.003 70);
-    --sidebar-border:               oklch(0.9 0 0);
+    --sidebar-border:               oklch(0 0 0 / 10%);
     --sidebar-ring:                 oklch(0.58 0.17 250);
 
-    --font-sans: 'Inter Variable', -apple-system, system-ui, 'Segoe UI', 'Helvetica Neue', sans-serif;
+    /* Notion radius scale — soft, small to medium */
+    --radius-xs:   4px;
+    --radius-sm:   6px;
+    --radius-md:   8px;
+    --radius-lg:   12px;
+    --radius-xl:   16px;
+    --radius-2xl:  20px;
+
+    /* Notion multi-layer soft shadows */
+    --shadow-xs: 0 0 0 1px oklch(0 0 0 / 8%);
+    --shadow-sm: 0 1px 2px oklch(0 0 0 / 4%), 0 0 0 1px oklch(0 0 0 / 5%);
+    --shadow-md: 0 2px 6px oklch(0 0 0 / 8%), 0 1px 2px oklch(0 0 0 / 4%), 0 0 0 1px oklch(0 0 0 / 6%);
+    --shadow-lg: 0 8px 24px oklch(0 0 0 / 10%), 0 2px 6px oklch(0 0 0 / 6%), 0 0 0 1px oklch(0 0 0 / 6%);
+
+    --overlay-bg:       oklch(0 0 0 / 35%);
+    --blur-popover:     20px;
+    --tracking-display: -0.01em;
+    --weight-heading:   600;
+    --padding-card-x:   1.5rem;
+    --padding-card-y:   1.25rem;
+
+    --font-sans:    'Inter Variable', -apple-system, system-ui, 'Segoe UI', 'Helvetica Neue', sans-serif;
     --font-heading: var(--font-sans);
 }
 
-/* Linear — dark-native canvas, signature indigo-violet accent */
-.theme-linear {
-    --background:             oklch(0.1 0.005 270);            /* marketing black #08090a */
-    --foreground:             oklch(0.97 0.002 270);           /* primary white #f7f8f8 */
-    --card:                   oklch(0.14 0.005 270);           /* panel #0f1011 */
-    --card-foreground:        oklch(0.97 0.002 270);
-    --popover:                oklch(0.2 0.005 270);            /* level 3 #191a1b */
-    --popover-foreground:     oklch(0.97 0.002 270);
-    --primary:                oklch(0.55 0.16 278);            /* brand indigo #5e6ad2 */
-    --primary-foreground:     oklch(1 0 0);
-    --secondary:              oklch(0.28 0.008 280);           /* secondary surface #28282c */
-    --secondary-foreground:   oklch(0.85 0.015 255);           /* silver #d0d6e0 */
-    --muted:                  oklch(0.2 0.005 270);
-    --muted-foreground:       oklch(0.62 0.012 260);           /* tertiary #8a8f98 */
-    --accent:                 oklch(0.28 0.008 280);
-    --accent-foreground:      oklch(0.97 0.002 270);
-    --destructive:            oklch(0.62 0.22 25);
-    --destructive-foreground: oklch(0.98 0 0);
-    --border:                 oklch(1 0 0 / 8%);               /* rgba(255,255,255,0.08) */
-    --input:                  oklch(1 0 0 / 10%);
-    --ring:                   oklch(0.62 0.18 278);            /* accent violet #7170ff */
-    --radius:                 0.5rem;                          /* 8px — linear card scale */
+/* Notion — dark (warm near-black, cream surfaces) */
+.ds-notion.dark {
+    --background:           oklch(0.17 0.008 65);
+    --foreground:           oklch(0.94 0.004 70);
+    --card:                 oklch(0.21 0.008 65);
+    --card-foreground:      oklch(0.94 0.004 70);
+    --popover:              oklch(0.24 0.008 65);
+    --popover-foreground:   oklch(0.94 0.004 70);
+    --primary:              oklch(0.68 0.17 252);
+    --primary-foreground:   oklch(0.14 0.008 65);
+    --secondary:            oklch(0.24 0.008 65);
+    --secondary-foreground: oklch(0.94 0.004 70);
+    --muted:                oklch(0.24 0.008 65);
+    --muted-foreground:     oklch(0.63 0.008 65);
+    --accent:               oklch(0.28 0.04 248);
+    --accent-foreground:    oklch(0.78 0.15 252);
+    --destructive:          oklch(0.68 0.2 42);
+    --destructive-foreground: oklch(1 0 0);
+    --border:               oklch(1 0 0 / 8%);
+    --input:                oklch(1 0 0 / 10%);
+    --ring:                 oklch(0.68 0.17 252);
 
-    /* Chart — indigo spectrum + status greens */
+    --chart-1: oklch(0.68 0.17 252);
+    --chart-2: oklch(0.65 0.1 193);
+    --chart-3: oklch(0.7 0.18 145);
+    --chart-4: oklch(0.68 0.2 42);
+    --chart-5: oklch(0.74 0.2 355);
+
+    --sidebar:                      oklch(0.21 0.008 65);
+    --sidebar-foreground:           oklch(0.94 0.004 70);
+    --sidebar-primary:              oklch(0.68 0.17 252);
+    --sidebar-primary-foreground:   oklch(0.14 0.008 65);
+    --sidebar-accent:               oklch(0.24 0.008 65);
+    --sidebar-accent-foreground:    oklch(0.94 0.004 70);
+    --sidebar-border:               oklch(1 0 0 / 8%);
+    --sidebar-ring:                 oklch(0.68 0.17 252);
+
+    --shadow-xs: 0 0 0 1px oklch(1 0 0 / 8%);
+    --shadow-sm: 0 1px 3px oklch(0 0 0 / 40%), 0 0 0 1px oklch(1 0 0 / 6%);
+    --shadow-md: 0 4px 16px oklch(0 0 0 / 50%), 0 1px 3px oklch(0 0 0 / 30%);
+    --shadow-lg: 0 12px 40px oklch(0 0 0 / 60%), 0 2px 6px oklch(0 0 0 / 40%);
+
+    --overlay-bg: oklch(0 0 0 / 55%);
+}
+
+/* ===========================================================================
+ * Linear — tight geometry, inset-ring panels, indigo/violet accent
+ * =========================================================================== */
+
+/* Linear — light */
+.ds-linear {
+    --radius:              0.5rem;
+
+    --background:           oklch(0.99 0.002 270);
+    --foreground:           oklch(0.1 0.005 270);
+    --card:                 oklch(1 0 0);
+    --card-foreground:      oklch(0.1 0.005 270);
+    --popover:              oklch(0.985 0.002 270);
+    --popover-foreground:   oklch(0.1 0.005 270);
+    --primary:              oklch(0.55 0.16 278);
+    --primary-foreground:   oklch(1 0 0);
+    --secondary:            oklch(0.96 0.003 270);
+    --secondary-foreground: oklch(0.22 0.01 270);
+    --muted:                oklch(0.96 0.003 270);
+    --muted-foreground:     oklch(0.5 0.012 260);
+    --accent:               oklch(0.94 0.02 278);
+    --accent-foreground:    oklch(0.4 0.14 278);
+    --destructive:          oklch(0.62 0.22 25);
+    --destructive-foreground: oklch(0.98 0 0);
+    --border:               oklch(0 0 0 / 8%);
+    --input:                oklch(0 0 0 / 10%);
+    --ring:                 oklch(0.62 0.18 278);
+
     --chart-1: oklch(0.55 0.16 278);
     --chart-2: oklch(0.62 0.19 278);
     --chart-3: oklch(0.7 0.17 275);
-    --chart-4: oklch(0.65 0.18 145);    /* green #27a644 */
-    --chart-5: oklch(0.68 0.15 170);    /* emerald #10b981 */
+    --chart-4: oklch(0.65 0.18 145);
+    --chart-5: oklch(0.68 0.15 170);
 
-    /* Sidebar */
+    --sidebar:                      oklch(0.97 0.003 270);
+    --sidebar-foreground:           oklch(0.1 0.005 270);
+    --sidebar-primary:              oklch(0.55 0.16 278);
+    --sidebar-primary-foreground:   oklch(1 0 0);
+    --sidebar-accent:               oklch(0.93 0.003 270);
+    --sidebar-accent-foreground:    oklch(0.22 0.01 270);
+    --sidebar-border:               oklch(0 0 0 / 6%);
+    --sidebar-ring:                 oklch(0.62 0.18 278);
+
+    /* Linear radius scale — tight */
+    --radius-xs:   3px;
+    --radius-sm:   4px;
+    --radius-md:   6px;
+    --radius-lg:   8px;
+    --radius-xl:   10px;
+    --radius-2xl:  12px;
+
+    /* Linear signature inset-ring + drop */
+    --shadow-xs: inset 0 0 0 1px oklch(0 0 0 / 6%);
+    --shadow-sm: inset 0 0 0 1px oklch(0 0 0 / 6%), 0 1px 0 oklch(0 0 0 / 4%);
+    --shadow-md: inset 0 0 0 1px oklch(0 0 0 / 8%), 0 4px 16px oklch(0 0 0 / 8%);
+    --shadow-lg: inset 0 0 0 1px oklch(0 0 0 / 8%), 0 12px 32px oklch(0 0 0 / 10%);
+
+    --overlay-bg:       oklch(0 0 0 / 30%);
+    --blur-popover:     12px;
+    --tracking-display: -0.022em;
+    --tracking-body:    -0.005em;
+    --weight-heading:   510;
+    --padding-card-x:   1.25rem;
+    --padding-card-y:   1.25rem;
+
+    --font-sans:    'Inter Variable', 'SF Pro Display', -apple-system, system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+}
+
+.ds-linear body {
+    font-feature-settings: 'calt' 1, 'cv01' 1, 'ss03' 1;
+}
+
+/* Linear — dark (marketing canvas) */
+.ds-linear.dark {
+    --background:           oklch(0.1 0.005 270);
+    --foreground:           oklch(0.97 0.002 270);
+    --card:                 oklch(0.14 0.005 270);
+    --card-foreground:      oklch(0.97 0.002 270);
+    --popover:              oklch(0.2 0.005 270);
+    --popover-foreground:   oklch(0.97 0.002 270);
+    --primary:              oklch(0.55 0.16 278);
+    --primary-foreground:   oklch(1 0 0);
+    --secondary:            oklch(0.28 0.008 280);
+    --secondary-foreground: oklch(0.85 0.015 255);
+    --muted:                oklch(0.2 0.005 270);
+    --muted-foreground:     oklch(0.62 0.012 260);
+    --accent:               oklch(0.28 0.008 280);
+    --accent-foreground:    oklch(0.97 0.002 270);
+    --destructive:          oklch(0.62 0.22 25);
+    --destructive-foreground: oklch(0.98 0 0);
+    --border:               oklch(1 0 0 / 8%);
+    --input:                oklch(1 0 0 / 10%);
+    --ring:                 oklch(0.62 0.18 278);
+
+    --chart-1: oklch(0.55 0.16 278);
+    --chart-2: oklch(0.62 0.19 278);
+    --chart-3: oklch(0.7 0.17 275);
+    --chart-4: oklch(0.65 0.18 145);
+    --chart-5: oklch(0.68 0.15 170);
+
     --sidebar:                      oklch(0.14 0.005 270);
     --sidebar-foreground:           oklch(0.97 0.002 270);
     --sidebar-primary:              oklch(0.55 0.16 278);
@@ -250,46 +426,48 @@
     --sidebar-border:               oklch(1 0 0 / 6%);
     --sidebar-ring:                 oklch(0.62 0.18 278);
 
-    --font-sans: 'Inter Variable', 'SF Pro Display', -apple-system, system-ui, sans-serif;
-    --font-heading: var(--font-sans);
+    --shadow-xs: inset 0 0 0 1px oklch(1 0 0 / 8%);
+    --shadow-sm: inset 0 0 0 1px oklch(1 0 0 / 8%), 0 1px 0 oklch(0 0 0 / 40%);
+    --shadow-md: inset 0 0 0 1px oklch(1 0 0 / 10%), 0 4px 16px oklch(0 0 0 / 40%);
+    --shadow-lg: inset 0 0 0 1px oklch(1 0 0 / 10%), 0 12px 32px oklch(0 0 0 / 50%);
+
+    --overlay-bg: oklch(0 0 0 / 55%);
 }
 
-/* Linear ships with cv01 + ss03 OpenType alternates globally */
-.theme-linear body {
-    font-feature-settings: 'calt' 1, 'cv01' 1, 'ss03' 1;
-}
+/* ===========================================================================
+ * Vercel — monochrome, compressed radii, shadow-as-border
+ * =========================================================================== */
 
-/* Vercel — monochrome canvas, aggressive compression, workflow accents */
-.theme-vercel {
-    --background:             oklch(1 0 0);                    /* pure white */
-    --foreground:             oklch(0.19 0 0);                 /* vercel black #171717 */
-    --card:                   oklch(1 0 0);
-    --card-foreground:        oklch(0.19 0 0);
-    --popover:                oklch(1 0 0);
-    --popover-foreground:     oklch(0.19 0 0);
-    --primary:                oklch(0.19 0 0);                 /* monochrome CTA */
-    --primary-foreground:     oklch(1 0 0);
-    --secondary:              oklch(0.985 0 0);                /* gray 50 #fafafa */
-    --secondary-foreground:   oklch(0.19 0 0);
-    --muted:                  oklch(0.985 0 0);
-    --muted-foreground:       oklch(0.5 0 0);                  /* gray 500 #666 */
-    --accent:                 oklch(0.97 0.02 245);            /* badge bg #ebf5ff */
-    --accent-foreground:      oklch(0.52 0.17 252);            /* badge text #0068d6 */
-    --destructive:            oklch(0.68 0.2 25);              /* ship red #ff5b4f */
+/* Vercel — light */
+.ds-vercel {
+    --radius:              0.375rem;
+
+    --background:           oklch(1 0 0);
+    --foreground:           oklch(0.19 0 0);
+    --card:                 oklch(1 0 0);
+    --card-foreground:      oklch(0.19 0 0);
+    --popover:              oklch(1 0 0);
+    --popover-foreground:   oklch(0.19 0 0);
+    --primary:              oklch(0.19 0 0);
+    --primary-foreground:   oklch(1 0 0);
+    --secondary:            oklch(0.985 0 0);
+    --secondary-foreground: oklch(0.19 0 0);
+    --muted:                oklch(0.985 0 0);
+    --muted-foreground:     oklch(0.5 0 0);
+    --accent:               oklch(0.97 0.02 245);
+    --accent-foreground:    oklch(0.52 0.17 252);
+    --destructive:          oklch(0.68 0.2 25);
     --destructive-foreground: oklch(1 0 0);
-    --border:                 oklch(0.92 0 0);                 /* gray 100 #ebebeb */
-    --input:                  oklch(0.92 0 0);
-    --ring:                   oklch(0.58 0.21 253);            /* focus blue hsla(212,100%,48%) */
-    --radius:                 0.375rem;                        /* 6px — vercel button scale */
+    --border:               oklch(0.92 0 0);
+    --input:                oklch(0.92 0 0);
+    --ring:                 oklch(0.58 0.21 253);
 
-    /* Chart — workflow accents: develop / preview / ship + console */
-    --chart-1: oklch(0.55 0.22 253);    /* develop blue #0a72ef */
-    --chart-2: oklch(0.57 0.25 340);    /* preview pink #de1d8d */
-    --chart-3: oklch(0.68 0.2 25);      /* ship red #ff5b4f */
-    --chart-4: oklch(0.42 0.23 300);    /* console purple #7928ca */
-    --chart-5: oklch(0.56 0.2 252);     /* console blue #0070f3 */
+    --chart-1: oklch(0.55 0.22 253);
+    --chart-2: oklch(0.57 0.25 340);
+    --chart-3: oklch(0.68 0.2 25);
+    --chart-4: oklch(0.42 0.23 300);
+    --chart-5: oklch(0.56 0.2 252);
 
-    /* Sidebar */
     --sidebar:                      oklch(1 0 0);
     --sidebar-foreground:           oklch(0.19 0 0);
     --sidebar-primary:              oklch(0.19 0 0);
@@ -299,46 +477,115 @@
     --sidebar-border:               oklch(0.92 0 0);
     --sidebar-ring:                 oklch(0.58 0.21 253);
 
-    --font-sans: 'Geist Variable', 'Geist', 'Inter Variable', -apple-system, system-ui, sans-serif;
+    /* Vercel radius scale — compressed */
+    --radius-xs:   2px;
+    --radius-sm:   4px;
+    --radius-md:   6px;
+    --radius-lg:   8px;
+    --radius-xl:   10px;
+    --radius-2xl:  12px;
+
+    /* Vercel shadow-as-border — gray-100 ring at every elevation */
+    --shadow-xs: 0 0 0 1px oklch(0.92 0 0);
+    --shadow-sm: 0 0 0 1px oklch(0.92 0 0), 0 1px 2px oklch(0 0 0 / 4%);
+    --shadow-md: 0 0 0 1px oklch(0.92 0 0), 0 2px 8px oklch(0 0 0 / 6%);
+    --shadow-lg: 0 0 0 1px oklch(0.92 0 0), 0 8px 24px oklch(0 0 0 / 8%);
+
+    --overlay-bg:       oklch(0 0 0 / 25%);
+    --blur-popover:     8px;
+    --tracking-display: -0.025em;
+    --tracking-body:    -0.01em;
+    --weight-heading:   600;
+    --padding-card-x:   1rem;
+    --padding-card-y:   1rem;
+
+    --font-sans:    'Geist Variable', 'Geist', 'Inter Variable', -apple-system, system-ui, sans-serif;
     --font-heading: var(--font-sans);
 }
 
-/* Vercel enables standard ligatures on all Geist text */
-.theme-vercel body {
+.ds-vercel body {
     font-feature-settings: 'liga' 1, 'calt' 1;
 }
 
-/* Mastercard — warm cream canvas, ink black CTAs, signal orange destructive */
-.theme-mastercard {
-    --background:             oklch(0.94 0.006 70);            /* canvas cream #F3F0EE */
-    --foreground:             oklch(0.17 0.002 70);            /* ink black #141413 */
-    --card:                   oklch(0.98 0.003 70);            /* lifted cream #FCFBFA */
-    --card-foreground:        oklch(0.17 0.002 70);
-    --popover:                oklch(0.98 0.003 70);
-    --popover-foreground:     oklch(0.17 0.002 70);
-    --primary:                oklch(0.17 0.002 70);            /* ink black CTA */
-    --primary-foreground:     oklch(0.94 0.006 70);            /* cream, not pure white */
-    --secondary:              oklch(0.98 0.003 70);
-    --secondary-foreground:   oklch(0.17 0.002 70);
-    --muted:                  oklch(0.91 0.006 70);
-    --muted-foreground:       oklch(0.5 0.003 70);             /* slate gray #696969 */
-    --accent:                 oklch(0.92 0.02 45);             /* tinted cream w/ orange cast */
-    --accent-foreground:      oklch(0.17 0.002 70);
-    --destructive:            oklch(0.53 0.19 42);             /* signal orange #CF4500 */
+/* Vercel — dark (pure black canvas, inverted monochrome CTA) */
+.ds-vercel.dark {
+    --background:           oklch(0 0 0);
+    --foreground:           oklch(1 0 0);
+    --card:                 oklch(0.1 0 0);
+    --card-foreground:      oklch(1 0 0);
+    --popover:              oklch(0.12 0 0);
+    --popover-foreground:   oklch(1 0 0);
+    --primary:              oklch(1 0 0);
+    --primary-foreground:   oklch(0 0 0);
+    --secondary:            oklch(0.14 0 0);
+    --secondary-foreground: oklch(1 0 0);
+    --muted:                oklch(0.14 0 0);
+    --muted-foreground:     oklch(0.65 0 0);
+    --accent:               oklch(0.2 0.03 253);
+    --accent-foreground:    oklch(0.78 0.18 253);
+    --destructive:          oklch(0.7 0.2 25);
     --destructive-foreground: oklch(1 0 0);
-    --border:                 oklch(0.85 0.008 70);
-    --input:                  oklch(0.85 0.008 70);
-    --ring:                   oklch(0.17 0.002 70);
-    --radius:                 1.25rem;                         /* 20px — mastercard pill anchor */
+    --border:               oklch(0.2 0 0);
+    --input:                oklch(0.2 0 0);
+    --ring:                 oklch(0.65 0.22 253);
 
-    /* Chart — editorial orange spectrum + link blue + ink */
-    --chart-1: oklch(0.53 0.19 42);     /* signal orange */
-    --chart-2: oklch(0.68 0.18 45);     /* light signal orange #F37338 */
-    --chart-3: oklch(0.43 0.15 42);     /* clay brown #9A3A0A */
-    --chart-4: oklch(0.52 0.16 265);    /* link blue #3860BE */
-    --chart-5: oklch(0.17 0.002 70);    /* ink */
+    --chart-1: oklch(0.65 0.22 253);
+    --chart-2: oklch(0.65 0.25 340);
+    --chart-3: oklch(0.7 0.2 25);
+    --chart-4: oklch(0.55 0.23 300);
+    --chart-5: oklch(0.65 0.2 252);
 
-    /* Sidebar */
+    --sidebar:                      oklch(0.06 0 0);
+    --sidebar-foreground:           oklch(1 0 0);
+    --sidebar-primary:              oklch(1 0 0);
+    --sidebar-primary-foreground:   oklch(0 0 0);
+    --sidebar-accent:               oklch(0.14 0 0);
+    --sidebar-accent-foreground:    oklch(1 0 0);
+    --sidebar-border:               oklch(0.2 0 0);
+    --sidebar-ring:                 oklch(0.65 0.22 253);
+
+    --shadow-xs: 0 0 0 1px oklch(0.2 0 0);
+    --shadow-sm: 0 0 0 1px oklch(0.2 0 0), 0 1px 2px oklch(0 0 0 / 40%);
+    --shadow-md: 0 0 0 1px oklch(0.22 0 0), 0 2px 8px oklch(0 0 0 / 50%);
+    --shadow-lg: 0 0 0 1px oklch(0.22 0 0), 0 8px 24px oklch(0 0 0 / 60%);
+
+    --overlay-bg: oklch(0 0 0 / 60%);
+}
+
+/* ===========================================================================
+ * Mastercard — warm cream canvas, pill anchors, soft editorial shadows
+ * =========================================================================== */
+
+/* Mastercard — light */
+.ds-mastercard {
+    --radius:              1.25rem;
+
+    --background:           oklch(0.94 0.006 70);
+    --foreground:           oklch(0.17 0.002 70);
+    --card:                 oklch(0.98 0.003 70);
+    --card-foreground:      oklch(0.17 0.002 70);
+    --popover:              oklch(1 0 0);
+    --popover-foreground:   oklch(0.17 0.002 70);
+    --primary:              oklch(0.17 0.002 70);
+    --primary-foreground:   oklch(0.94 0.006 70);
+    --secondary:            oklch(0.98 0.003 70);
+    --secondary-foreground: oklch(0.17 0.002 70);
+    --muted:                oklch(0.91 0.006 70);
+    --muted-foreground:     oklch(0.5 0.003 70);
+    --accent:               oklch(0.92 0.02 45);
+    --accent-foreground:    oklch(0.17 0.002 70);
+    --destructive:          oklch(0.53 0.19 42);
+    --destructive-foreground: oklch(1 0 0);
+    --border:               oklch(0.85 0.008 70);
+    --input:                oklch(0.85 0.008 70);
+    --ring:                 oklch(0.17 0.002 70);
+
+    --chart-1: oklch(0.53 0.19 42);
+    --chart-2: oklch(0.68 0.18 45);
+    --chart-3: oklch(0.43 0.15 42);
+    --chart-4: oklch(0.52 0.16 265);
+    --chart-5: oklch(0.17 0.002 70);
+
     --sidebar:                      oklch(0.98 0.003 70);
     --sidebar-foreground:           oklch(0.17 0.002 70);
     --sidebar-primary:              oklch(0.17 0.002 70);
@@ -348,8 +595,75 @@
     --sidebar-border:               oklch(0.85 0.008 70);
     --sidebar-ring:                 oklch(0.17 0.002 70);
 
-    --font-sans: 'Sofia Sans', 'Inter Variable', -apple-system, system-ui, sans-serif;
+    /* Mastercard radius scale — pill-anchored */
+    --radius-xs:   8px;
+    --radius-sm:   12px;
+    --radius-md:   20px;
+    --radius-lg:   24px;
+    --radius-xl:   32px;
+    --radius-2xl:  40px;
+
+    /* Mastercard soft editorial shadows — wide spread, low opacity */
+    --shadow-xs: 0 0 0 1px oklch(0 0 0 / 8%);
+    --shadow-sm: 0 2px 8px oklch(0 0 0 / 4%);
+    --shadow-md: 0 16px 32px oklch(0 0 0 / 6%), 0 4px 12px oklch(0 0 0 / 4%);
+    --shadow-lg: 0 48px 96px oklch(0 0 0 / 10%), 0 12px 24px oklch(0 0 0 / 6%);
+
+    --overlay-bg:       oklch(0.17 0.002 70 / 30%);
+    --blur-popover:     24px;
+    --tracking-display: -0.015em;
+    --tracking-body:    -0.003em;
+    --weight-heading:   500;
+    --padding-card-x:   2rem;
+    --padding-card-y:   2rem;
+
+    --font-sans:    'Sofia Sans', 'Inter Variable', -apple-system, system-ui, sans-serif;
     --font-heading: var(--font-sans);
+}
+
+/* Mastercard — dark (warm charcoal, cream polarity preserved) */
+.ds-mastercard.dark {
+    --background:           oklch(0.18 0.006 60);
+    --foreground:           oklch(0.92 0.006 70);
+    --card:                 oklch(0.22 0.006 60);
+    --card-foreground:      oklch(0.92 0.006 70);
+    --popover:              oklch(0.24 0.006 60);
+    --popover-foreground:   oklch(0.92 0.006 70);
+    --primary:              oklch(0.92 0.006 70);
+    --primary-foreground:   oklch(0.18 0.006 60);
+    --secondary:            oklch(0.24 0.006 60);
+    --secondary-foreground: oklch(0.92 0.006 70);
+    --muted:                oklch(0.25 0.006 60);
+    --muted-foreground:     oklch(0.68 0.006 65);
+    --accent:               oklch(0.3 0.05 45);
+    --accent-foreground:    oklch(0.88 0.04 45);
+    --destructive:          oklch(0.62 0.2 42);
+    --destructive-foreground: oklch(1 0 0);
+    --border:               oklch(1 0 0 / 10%);
+    --input:                oklch(1 0 0 / 12%);
+    --ring:                 oklch(0.92 0.006 70);
+
+    --chart-1: oklch(0.62 0.2 42);
+    --chart-2: oklch(0.72 0.18 45);
+    --chart-3: oklch(0.5 0.15 42);
+    --chart-4: oklch(0.62 0.18 265);
+    --chart-5: oklch(0.92 0.006 70);
+
+    --sidebar:                      oklch(0.22 0.006 60);
+    --sidebar-foreground:           oklch(0.92 0.006 70);
+    --sidebar-primary:              oklch(0.92 0.006 70);
+    --sidebar-primary-foreground:   oklch(0.18 0.006 60);
+    --sidebar-accent:               oklch(0.25 0.006 60);
+    --sidebar-accent-foreground:    oklch(0.92 0.006 70);
+    --sidebar-border:               oklch(1 0 0 / 10%);
+    --sidebar-ring:                 oklch(0.92 0.006 70);
+
+    --shadow-xs: 0 0 0 1px oklch(1 0 0 / 8%);
+    --shadow-sm: 0 2px 8px oklch(0 0 0 / 30%);
+    --shadow-md: 0 16px 32px oklch(0 0 0 / 40%), 0 4px 12px oklch(0 0 0 / 30%);
+    --shadow-lg: 0 48px 96px oklch(0 0 0 / 55%), 0 12px 24px oklch(0 0 0 / 35%);
+
+    --overlay-bg: oklch(0 0 0 / 55%);
 }
 
 @layer base {
@@ -359,8 +673,12 @@
     body {
         @apply bg-background text-foreground;
         font-feature-settings: 'rlig' 1, 'calt' 1;
+        letter-spacing: var(--tracking-body);
     }
     html {
         @apply font-sans;
+    }
+    h1, h2, h3, h4, h5, h6, .font-heading {
+        letter-spacing: var(--tracking-display);
     }
 }
