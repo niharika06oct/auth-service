@@ -1,5 +1,17 @@
 # Agent Instructions
 
+Conventions at a glance are below. See [`docs/`](./docs/README.md) for full explanations, rationale, and examples.
+
+## Playground is the source of UI truth
+
+Before building any UI, look in `/playground` (`src/routes/playground/`) for the component or pattern you need. Reuse from there — don't hand-roll a primitive in a route or feature file.
+
+If the playground doesn't have what you need, **stop and ask the user** whether to add it to the playground first. Once approved, add the demo to the appropriate playground page (see [`docs/playground.md`](./docs/playground.md)) — then consume the primitive/pattern from the real app.
+
+## Documentation
+
+When you change behavior covered by a doc in `demo/docs/` (auth flows, theming, motion variants, data fetching conventions, form patterns, playground contents, architecture), update the matching doc in the same PR. If a new concern emerges that doesn't fit an existing doc, add a new file to `demo/docs/` and link it from [`demo/docs/README.md`](./docs/README.md).
+
 ## Theming & Motion
 
 **Color:** Use semantic Tailwind tokens (`bg-primary`, `text-muted-foreground`, `bg-card`, etc.). Never raw palette classes (`bg-blue-500`) for themeable UI. Exceptions: brand/illustration accents and conventional semantic colors (e.g. password-strength bars). Use `useTheme()` from `src/lib/theme-provider.tsx` to read/change the active theme. New themes: add an entry to `THEMES` in `src/lib/themes.ts` + a CSS block in `src/styles/globals.css`.
