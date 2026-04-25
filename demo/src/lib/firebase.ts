@@ -32,7 +32,17 @@ let analyticsPromise: Promise<Analytics | null> | null = null;
 let remoteConfigPromise: Promise<RemoteConfig | null> | null = null;
 let performancePromise: Promise<FirebasePerformance | null> | null = null;
 
-export const ANALYTICS_PROXY_PATH = '/_a';
+// Same-origin proxy paths. Names are deliberately neutral — the previous
+// `/_a/gtag/js?id=…` URL still matched uBlock Origin's default filter lists
+// despite being same-origin (their rules pattern-match `/gtag/js?id=` and
+// `/g/collect` regardless of host). `/_p/s.js` and `/_p/m/…` look like an
+// app-specific module path with no recognizable telemetry signature.
+//   /_p/s.js?id=…  → googletagmanager.com/gtag/js?id=…   (gtag bootstrap)
+//   /_p/m/g/collect → google-analytics.com/g/collect      (GA4 beacons)
+//   /_p/fl/…        → firebaselogging.googleapis.com/…   (Performance v0cc)
+//   /_p/flp/…       → firebaselogging-pa.googleapis.com/…(Performance firelog)
+export const ANALYTICS_PROXY_PATH = '/_p/m';
+export const ANALYTICS_SCRIPT_PATH = '/_p/s.js';
 
 export function getAnalyticsLazy(): Promise<Analytics | null> {
     if (typeof window === 'undefined') return Promise.resolve(null);
@@ -45,7 +55,7 @@ export function getAnalyticsLazy(): Promise<Analytics | null> {
             // dataLayer + a pending gtag('config', …, { transport_url }) call;
             // initializeAnalytics here registers the same options on the
             // Firebase-managed gtag binding, so the very first network beacon
-            // goes through /_a/g/collect rather than google-analytics.com.
+            // goes through /_p/m/g/collect rather than google-analytics.com.
             return initializeAnalytics(getApp(), {
                 config: {
                     transport_url: window.location.origin + ANALYTICS_PROXY_PATH,

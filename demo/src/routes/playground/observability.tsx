@@ -48,8 +48,8 @@ function AnalyticsTester() {
                 </div>
                 <CardDescription>
                     Fires a custom GA4 event via the same-origin{' '}
-                    <code className="rounded bg-muted px-1 py-0.5 text-xs">/_a/g/collect</code>{' '}
-                    proxy. Inspect DevTools → Network → filter <code>_a</code> to confirm.
+                    <code className="rounded bg-muted px-1 py-0.5 text-xs">/_p/m/g/collect</code>{' '}
+                    proxy. Inspect DevTools → Network → filter <code>_p</code> to confirm.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -372,7 +372,7 @@ function ObservabilityPage() {
                 </div>
                 <p className="max-w-2xl text-muted-foreground">
                     Firebase Analytics, Remote Config, and A/B experiments — all routed through the
-                    same-origin <code>/_a</code> proxy so adblockers can&apos;t drop them.
+                    same-origin <code>/_p</code> proxy so adblockers can&apos;t drop them.
                 </p>
             </motion.div>
 

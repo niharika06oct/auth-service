@@ -126,10 +126,26 @@ async function serveAsset(pathname, request) {
 
 async function fetch(request) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/assets/')) {
-        return serveAsset(url.pathname, request);
+    try {
+        if (url.pathname.startsWith('/assets/')) {
+            return await serveAsset(url.pathname, request);
+        }
+        return await handler.fetch(request);
+    } catch (err) {
+        // Without this log, an unhandled error inside the SSR handler turns
+        // into a generic 500 with no breadcrumb — making "events aren't
+        // arriving in Firebase" much harder to diagnose.
+        console.log(
+            JSON.stringify({
+                msg: 'request_error',
+                method: request.method,
+                path: url.pathname,
+                err: err instanceof Error ? err.message : String(err),
+                stack: err instanceof Error ? err.stack : undefined,
+            }),
+        );
+        return new Response('Internal Server Error', { status: 500 });
     }
-    return handler.fetch(request);
 }
 
 const server = serve({ port, fetch }, (info) => {

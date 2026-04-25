@@ -14,7 +14,11 @@ import { ThemeProvider, useTheme } from '@/lib/theme-provider';
 import { MotionProvider, useMotion } from '@/lib/motion-provider';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { createQueryClient } from '@/lib/query-client';
-import { FIREBASE_MEASUREMENT_ID, ANALYTICS_PROXY_PATH } from '@/lib/firebase';
+import {
+    FIREBASE_MEASUREMENT_ID,
+    ANALYTICS_PROXY_PATH,
+    ANALYTICS_SCRIPT_PATH,
+} from '@/lib/firebase';
 import { useObservabilityBootstrap } from '@/lib/observability-bootstrap';
 import '@/styles/globals.css';
 
@@ -29,14 +33,24 @@ const THEME_INIT_SCRIPT = `(function(){try{var ds=localStorage.getItem('design-s
 /**
  * Inline bootstrap that runs synchronously in <head> before any module JS.
  *
- * Two jobs:
+ * Three jobs:
  *
  * 1. Pre-create dataLayer + gtag stubs and queue a `config` call carrying our
  *    same-origin `transport_url`. When gtag.js (loaded via the same-origin
- *    `/_a/gtag/js` script tag below) executes, it dequeues this and routes
- *    every beacon — including the first — through `/_a/g/collect`.
+ *    `/_p/s.js` script tag below) executes, it dequeues this and routes
+ *    every beacon — including the first — through `/_p/m/g/collect`.
  *
- * 2. Block Firebase Analytics' duplicate gtag.js injection. `initializeAnalytics`
+ * 2. Rewrite outgoing telemetry URLs to same-origin paths. Firebase
+ *    Performance hardcodes `firebaselogging.googleapis.com` and
+ *    `firebaselogging-pa.googleapis.com` (the latter is even string-obfuscated
+ *    inside the SDK to dodge filters). Adblockers block these by host. We
+ *    monkey-patch `fetch`, `XMLHttpRequest.prototype.open`, and
+ *    `navigator.sendBeacon` to rewrite those hostnames to `/_p/fl[p]/…` —
+ *    the server (src/server.ts) proxies them to the real upstream. Patching
+ *    all three is required because Firebase Performance uses XHR, gtag.js
+ *    uses fetch, and beacons-on-unload use sendBeacon.
+ *
+ * 3. Block Firebase Analytics' duplicate gtag.js injection. `initializeAnalytics`
  *    calls `document.createElement('script')` then sets `script.src` to
  *    `https://www.googletagmanager.com/gtag/js?l=dataLayer&id=…` because its
  *    internal `findGtagScriptOnPage` check only matches that exact host — it
@@ -57,6 +71,34 @@ window.gtag=window.gtag||gtag;
 gtag('js',new Date());
 gtag('config','${FIREBASE_MEASUREMENT_ID}',{transport_url:location.origin+'${ANALYTICS_PROXY_PATH}',send_page_view:false});
 (function(){
+var FLP='https://firebaselogging-pa.googleapis.com';
+var FL='https://firebaselogging.googleapis.com';
+function rewrite(u){
+if(u==null)return u;
+var s=String(u);
+if(s.indexOf(FLP)===0)return location.origin+'/_p/flp'+s.slice(FLP.length);
+if(s.indexOf(FL)===0)return location.origin+'/_p/fl'+s.slice(FL.length);
+return u;
+}
+var origFetch=window.fetch;
+window.fetch=function(input,init){
+if(typeof input==='string'||input instanceof URL)return origFetch.call(this,rewrite(input),init);
+if(typeof Request!=='undefined'&&input instanceof Request){
+var nu=rewrite(input.url);
+if(nu===input.url)return origFetch.call(this,input,init);
+return origFetch.call(this,new Request(nu,input),init);
+}
+return origFetch.call(this,input,init);
+};
+var origOpen=XMLHttpRequest.prototype.open;
+XMLHttpRequest.prototype.open=function(method,url){
+arguments[1]=rewrite(url);
+return origOpen.apply(this,arguments);
+};
+if(navigator.sendBeacon){
+var origBeacon=navigator.sendBeacon.bind(navigator);
+navigator.sendBeacon=function(url,data){return origBeacon(rewrite(url),data);};
+}
 var origCreate=document.createElement.bind(document);
 var srcDesc=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');
 document.createElement=function(tag){
@@ -83,9 +125,11 @@ export const Route = createRootRoute({
         ],
         scripts: [
             // Same-origin gtag.js. Loads asynchronously and dequeues the
-            // pre-staged config from OBSERVABILITY_INIT_SCRIPT below.
+            // pre-staged config from OBSERVABILITY_INIT_SCRIPT below. The
+            // path is deliberately neutral (`/_p/s.js`) — uBlock Origin's
+            // default lists pattern-match `/gtag/js?id=` regardless of host.
             {
-                src: `${ANALYTICS_PROXY_PATH}/gtag/js?id=${FIREBASE_MEASUREMENT_ID}`,
+                src: `${ANALYTICS_SCRIPT_PATH}?id=${FIREBASE_MEASUREMENT_ID}`,
                 async: true,
             },
         ],

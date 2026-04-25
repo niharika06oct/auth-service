@@ -9,13 +9,18 @@ export default defineConfig({
     server: {
         port: 3001,
         proxy: {
-            // Mirrors the production reverse proxy:
+            // Mirrors the production reverse proxy (see src/server.ts):
             //   /api/auth/*  →  auth-service
-            //   /_a/g/*      →  www.google-analytics.com (GA4 collect)
-            //   /_a/gtag/*   →  www.googletagmanager.com (gtag.js)
+            //   /_p/s.js     →  www.googletagmanager.com/gtag/js   (gtag bootstrap)
+            //   /_p/m/*      →  www.google-analytics.com/*         (GA4 beacons)
+            //   /_p/flp/*    →  firebaselogging-pa.googleapis.com  (Performance firelog)
+            //   /_p/fl/*     →  firebaselogging.googleapis.com     (Performance v0cc/log)
             //   /*           →  this app (Vite)
-            // Requests are same-origin from the browser's perspective, so cookies
-            // are first-party and no CORS configuration is needed on either side.
+            // Same-origin from the browser's perspective → first-party cookies,
+            // no CORS, and adblock filters that target google domains can't drop
+            // the requests. Path names are deliberately neutral: uBlock's
+            // default lists pattern-match `/gtag/js?id=` and `/g/collect`
+            // regardless of host.
             '/api/auth': {
                 target: process.env.VITE_AUTH_URL ?? 'http://localhost:4000',
                 changeOrigin: true,
@@ -25,21 +30,37 @@ export default defineConfig({
                     'X-Forwarded-Host': 'localhost:3001',
                 },
             },
-            // Order matters: Vite matches by URL.startsWith(key), so `/_a/gtag`
-            // must precede `/_a/g/` (which is *also* a prefix of `/_a/gtag` if
-            // we drop the trailing slash). The trailing slash on `/_a/g/` keeps
-            // the collect rule from swallowing gtag.js requests.
-            '/_a/gtag': {
+            // Order matters: Vite matches by URL.startsWith(key) and iterates
+            // in declaration order. Most-specific routes first.
+            //   `/_p/s.js`   exact path for the gtag bootstrap script
+            //   `/_p/flp/`   must precede `/_p/fl/` (the latter is its prefix)
+            //   `/_p/fl/`
+            //   `/_p/m/`
+            '/_p/s.js': {
                 target: 'https://www.googletagmanager.com',
                 changeOrigin: true,
-                rewrite: (p) => p.replace(/^\/_a/, ''),
+                rewrite: () => '/gtag/js',
                 cookieDomainRewrite: '',
                 cookiePathRewrite: '',
             },
-            '/_a/g/': {
+            '/_p/flp/': {
+                target: 'https://firebaselogging-pa.googleapis.com',
+                changeOrigin: true,
+                rewrite: (p) => p.replace(/^\/_p\/flp/, ''),
+                cookieDomainRewrite: '',
+                cookiePathRewrite: '',
+            },
+            '/_p/fl/': {
+                target: 'https://firebaselogging.googleapis.com',
+                changeOrigin: true,
+                rewrite: (p) => p.replace(/^\/_p\/fl/, ''),
+                cookieDomainRewrite: '',
+                cookiePathRewrite: '',
+            },
+            '/_p/m/': {
                 target: 'https://www.google-analytics.com',
                 changeOrigin: true,
-                rewrite: (p) => p.replace(/^\/_a\/g/, ''),
+                rewrite: (p) => p.replace(/^\/_p\/m/, ''),
                 cookieDomainRewrite: '',
                 cookiePathRewrite: '',
             },

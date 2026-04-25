@@ -2,21 +2,25 @@ import { createStartHandler, defaultStreamHandler } from '@tanstack/react-start/
 
 const startFetch = createStartHandler(defaultStreamHandler);
 
-const ANALYTICS_PROXY_PREFIX = '/_a/';
+const ANALYTICS_PROXY_PREFIX = '/_p/';
 
 /**
- * GA4 collect endpoint (`/_a/g/...`) → www.google-analytics.com.
- * gtag.js script (`/_a/gtag/js?id=...`) → www.googletagmanager.com.
+ * Same-origin telemetry proxy. Path scheme is deliberately neutral — uBlock
+ * Origin's default lists pattern-match `/gtag/js?id=` and `/g/collect`
+ * regardless of host, so the previous `/_a/gtag/js?id=…` URL was still
+ * blocked despite being first-party.
  *
- * Same-origin proxy keeps GA4 traffic first-party so adblock filters that
- * target google-analytics.com / googletagmanager.com can't drop it. Mirrors
- * the dev-time rules in vite.config.ts so dev and prod URLs are identical.
+ *   /_p/s.js?id=…    → googletagmanager.com/gtag/js?id=…   (gtag bootstrap)
+ *   /_p/m/g/collect…  → google-analytics.com/g/collect…    (GA4 beacons)
+ *   /_p/fl/…          → firebaselogging.googleapis.com/…   (Performance v0cc/log)
+ *   /_p/flp/…         → firebaselogging-pa.googleapis.com/…(Performance firelog)
  *
- * Hardening:
+ * Mirrored by the dev-time rules in vite.config.ts so dev and prod URLs are
+ * identical. Hardening:
  *  - Strip `cookie` and `host` so first-party auth cookies never reach Google.
- *  - Append the inbound IP to `x-forwarded-for` (preserve any existing chain
- *    populated by the upstream reverse proxy).
+ *  - Append the inbound IP to `x-forwarded-for` (preserve any existing chain).
  *  - Forward only specific request headers; drop everything else.
+ *  - Log every proxy hop as structured JSON for debugging missing events.
  */
 const ANALYTICS_FORWARD_HEADERS = new Set([
     'user-agent',
@@ -30,15 +34,26 @@ const ANALYTICS_FORWARD_HEADERS = new Set([
 ]);
 
 function buildUpstream(pathname: string, search: string): URL | null {
-    if (pathname.startsWith('/_a/g/')) {
-        const u = new URL('https://www.google-analytics.com');
-        u.pathname = pathname.slice('/_a/g'.length); // strip "/_a/g", keep leading "/"
+    if (pathname === '/_p/s.js') {
+        const u = new URL('https://www.googletagmanager.com/gtag/js');
         u.search = search;
         return u;
     }
-    if (pathname.startsWith('/_a/gtag/') || pathname === '/_a/gtm.js') {
-        const u = new URL('https://www.googletagmanager.com');
-        u.pathname = pathname.slice('/_a'.length);
+    if (pathname.startsWith('/_p/m/')) {
+        const u = new URL('https://www.google-analytics.com');
+        u.pathname = pathname.slice('/_p/m'.length); // strip "/_p/m", keep leading "/"
+        u.search = search;
+        return u;
+    }
+    if (pathname.startsWith('/_p/flp/')) {
+        const u = new URL('https://firebaselogging-pa.googleapis.com');
+        u.pathname = pathname.slice('/_p/flp'.length);
+        u.search = search;
+        return u;
+    }
+    if (pathname.startsWith('/_p/fl/')) {
+        const u = new URL('https://firebaselogging.googleapis.com');
+        u.pathname = pathname.slice('/_p/fl'.length);
         u.search = search;
         return u;
     }
@@ -71,7 +86,52 @@ async function proxyToGoogle(request: Request, upstream: URL): Promise<Response>
         init.body = await request.arrayBuffer();
     }
 
-    const upstreamRes = await fetch(upstream.toString(), init);
+    const startedAt = Date.now();
+    const inboundPath = new URL(request.url).pathname;
+    let upstreamRes: Response;
+    try {
+        upstreamRes = await fetch(upstream.toString(), init);
+    } catch (err) {
+        // Network-level failures (DNS, TLS, upstream down). Without this log,
+        // a missing event would be invisible — the SDK fires-and-forgets.
+        console.log(
+            JSON.stringify({
+                msg: 'proxy_fetch_error',
+                method: request.method,
+                inbound: inboundPath,
+                upstream: upstream.toString(),
+                ms: Date.now() - startedAt,
+                err: err instanceof Error ? err.message : String(err),
+            }),
+        );
+        return new Response('Bad Gateway', { status: 502 });
+    }
+
+    const ms = Date.now() - startedAt;
+    if (!upstreamRes.ok) {
+        console.log(
+            JSON.stringify({
+                msg: 'proxy_upstream_non_2xx',
+                method: request.method,
+                inbound: inboundPath,
+                upstream: upstream.toString(),
+                status: upstreamRes.status,
+                ms,
+            }),
+        );
+    } else {
+        console.log(
+            JSON.stringify({
+                msg: 'proxy_ok',
+                method: request.method,
+                inbound: inboundPath,
+                upstream_host: upstream.host,
+                status: upstreamRes.status,
+                ms,
+            }),
+        );
+    }
+
     // Strip Set-Cookie defensively — never let Google set first-party cookies
     // on our origin via the proxy.
     const respHeaders = new Headers(upstreamRes.headers);
@@ -108,6 +168,13 @@ export default {
         if (url.pathname.startsWith(ANALYTICS_PROXY_PREFIX)) {
             const upstream = buildUpstream(url.pathname, url.search);
             if (upstream) return proxyToGoogle(request, upstream);
+            console.log(
+                JSON.stringify({
+                    msg: 'proxy_route_unmatched',
+                    method: request.method,
+                    inbound: url.pathname,
+                }),
+            );
             return new Response('Not Found', { status: 404 });
         }
         return startFetch(request);
