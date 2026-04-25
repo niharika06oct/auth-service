@@ -15,6 +15,7 @@ import { MotionProvider, useMotion } from '@/lib/motion-provider';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { createQueryClient } from '@/lib/query-client';
 import { useObservabilityBootstrap } from '@/lib/observability-bootstrap';
+import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '@/styles/globals.css';
 
 /**
@@ -36,6 +37,25 @@ export const Route = createRootRoute({
             { charSet: 'utf-8' },
             { name: 'viewport', content: 'width=device-width, initial-scale=1' },
             { title: 'Auth Demo — CB Auth Service' },
+        ],
+        links: [
+            // Preload the latin Inter subset — it's the font for nearly all UI
+            // text and is fetched via @font-face in the bundled CSS, so without
+            // a preload it sits behind the CSS in the critical chain.
+            {
+                rel: 'preload',
+                href: interLatinWoff2,
+                as: 'font',
+                type: 'font/woff2',
+                crossOrigin: 'anonymous',
+            },
+            // Firebase Analytics + Remote Config fire shortly after hydration
+            // from useObservabilityBootstrap. Preconnect shaves the TLS+DNS
+            // handshakes off the critical path of the first beacon.
+            { rel: 'preconnect', href: 'https://www.googletagmanager.com', crossOrigin: 'anonymous' },
+            { rel: 'preconnect', href: 'https://www.google-analytics.com', crossOrigin: 'anonymous' },
+            { rel: 'preconnect', href: 'https://firebaseinstallations.googleapis.com', crossOrigin: 'anonymous' },
+            { rel: 'preconnect', href: 'https://firebaseremoteconfig.googleapis.com', crossOrigin: 'anonymous' },
         ],
     }),
     component: RootComponent,

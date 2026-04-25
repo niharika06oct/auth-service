@@ -18,6 +18,7 @@ import { stat } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createBrotliCompress, createGzip, constants as zlibConstants } from 'node:zlib';
 import { serve } from '@hono/node-server';
 import handler from '../dist/server/server.js';
 
@@ -124,13 +125,49 @@ async function serveAsset(pathname, request) {
     });
 }
 
+// Content types worth compressing on the fly. Already-compressed formats
+// (images, fonts, video) gain nothing and just burn CPU.
+const COMPRESSIBLE_TYPE = /^(?:text\/|application\/(?:json|javascript|xml|rss\+xml|atom\+xml|manifest\+json|wasm)|image\/svg\+xml)/i;
+
+function compressDynamic(response, request) {
+    if (!response.body || response.headers.has('content-encoding')) return response;
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!COMPRESSIBLE_TYPE.test(contentType)) return response;
+
+    const picked = pickEncoding(request.headers.get('accept-encoding'));
+    if (!picked) return response;
+
+    // Quality 4 is the sweet spot for dynamic SSR: meaningfully smaller than
+    // gzip while still keeping per-request CPU well under a millisecond on
+    // typical HTML payloads. Static assets already use max quality at build.
+    const transform = picked.token === 'br'
+        ? createBrotliCompress({
+            params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 4 },
+        })
+        : createGzip({ level: 6 });
+
+    const compressed = Readable.toWeb(Readable.fromWeb(response.body).pipe(transform));
+
+    const headers = new Headers(response.headers);
+    headers.set('content-encoding', picked.token);
+    headers.delete('content-length');
+    headers.set('vary', 'Accept-Encoding');
+
+    return new Response(compressed, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+    });
+}
+
 async function fetch(request) {
     const url = new URL(request.url);
     try {
         if (url.pathname.startsWith('/assets/')) {
             return await serveAsset(url.pathname, request);
         }
-        return await handler.fetch(request);
+        const response = await handler.fetch(request);
+        return compressDynamic(response, request);
     } catch (err) {
         // Without this log, an unhandled error inside the SSR handler turns
         // into a generic 500 with no breadcrumb — making "events aren't
