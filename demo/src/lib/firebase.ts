@@ -87,3 +87,19 @@ export async function logFirebaseEvent(
     const { logEvent } = await import('firebase/analytics');
     logEvent(analytics, name, params);
 }
+
+export async function setFirebaseUserId(userId: string | null): Promise<void> {
+    const analytics = await getAnalyticsLazy();
+    if (!analytics) return;
+    const { setUserId } = await import('firebase/analytics');
+    setUserId(analytics, userId);
+}
+
+export async function setFirebaseUserProperties(
+    properties: Record<string, string | null>,
+): Promise<void> {
+    const analytics = await getAnalyticsLazy();
+    if (!analytics) return;
+    const { setUserProperties } = await import('firebase/analytics');
+    setUserProperties(analytics, properties);
+}

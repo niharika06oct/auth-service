@@ -103,6 +103,14 @@ Without the Firebase Console step, `experiment_exposure` and `experiment_convers
 - **Remote Config:** flip a flag in Firebase Console, hard-refresh, confirm the playground viewer table reflects the new value (and the demo `playground_demo_flag` badge flips).
 - **Performance:** Firebase Console → Performance — page-load and HTTP/S traces appear within ~30 minutes.
 
+## User identity hand-off
+
+Anonymous → logged-in identity is wired via [src/features/auth/use-firebase-identity-sync.ts](../src/features/auth/use-firebase-identity-sync.ts), mounted once at the root. On login it calls `setUserId` + `setUserProperties` (`is_authenticated`, `email_verified`, `has_2fa`, `has_phone`) and triggers `refetchRemoteConfig` so audience-targeted parameters re-evaluate. On logout it clears `user_id` but leaves the gtag `client_id` cookie alone so future logins on the same device re-stitch.
+
+GA4 has two parallel identifiers — a per-browser `client_id` (always present) and an auth-tied `user_id` (set by us). Variant assignment in Remote Config / A/B Testing is sticky to the **Firebase Installation ID** (a third, device-level ID), so a user keeps their variant across login/logout on the same device but rolls fresh on a new device. Audience targeting (e.g. "logged-in only") works against user properties — until `setUserProperties` runs, the user is in the unknown bucket.
+
+**Required GA4 console setting:** for pre-login events to stitch into the same user post-login, set Admin → Reporting Identity → **Blended** or **Observed** (User-ID + Device + Modeling). The default "Device" mode ignores `user_id` for identity resolution.
+
 ## Pitfalls (don't regress)
 
 - **Never** import `firebase/analytics`, `firebase/remote-config`, or `firebase/performance` at module top level — they touch `window`/`navigator`/`IndexedDB` and break SSR.

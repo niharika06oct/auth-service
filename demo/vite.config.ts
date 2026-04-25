@@ -11,7 +11,7 @@ export default defineConfig({
             output: {
                 experimentalMinChunkSize: 10_000,
                 manualChunks(id) {
-                    if (id.includes('node_modules')) return 'vendor';
+                    if (id.includes('/lucide-react/')) return 'lucide';
                 },
             },
         },

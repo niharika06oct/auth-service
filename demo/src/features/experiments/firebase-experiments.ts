@@ -46,6 +46,21 @@ export function activateRemoteConfig(): Promise<RemoteConfig | null> {
     return activatePromise;
 }
 
+// Bypasses the `activatePromise` cache so callers can re-fetch after a user
+// identity change. RC variant assignment is sticky to the Firebase Installation
+// ID, but audience-targeted parameters need a fresh `fetchAndActivate` to
+// re-evaluate against newly-set user properties.
+export async function refetchRemoteConfig(): Promise<void> {
+    const rc = await getRemoteConfigLazy();
+    if (!rc) return;
+    const { fetchAndActivate } = await import('firebase/remote-config');
+    try {
+        await fetchAndActivate(rc);
+    } catch {
+        // Stale defaults are better than a thrown promise.
+    }
+}
+
 export async function getRemoteConfigValue(key: string): Promise<Value | null> {
     const rc = await activateRemoteConfig();
     if (!rc) return null;

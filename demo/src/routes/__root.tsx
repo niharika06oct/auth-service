@@ -15,6 +15,7 @@ import { MotionProvider, useMotion } from '@/lib/motion-provider';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { createQueryClient } from '@/lib/query-client';
 import { useObservabilityBootstrap } from '@/lib/observability-bootstrap';
+import { useFirebaseIdentitySync } from '@/features/auth/use-firebase-identity-sync';
 import '@/styles/globals.css';
 
 /**
@@ -128,6 +129,7 @@ function ThemedToaster() {
 function RootComponent() {
     const [queryClient] = useState(() => createQueryClient());
     useObservabilityBootstrap();
+    useFirebaseIdentitySync();
     return (
         <RootDocument>
             <QueryClientProvider client={queryClient}>
