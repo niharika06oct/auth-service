@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Type } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -23,7 +23,7 @@ function TypographyPage() {
     return (
         <div className="space-y-10 py-4">
             {/* Header */}
-            <motion.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
+            <m.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
                 <div className="flex items-center gap-2">
                     <Type className="h-6 w-6 text-primary" />
                     <h1 className="text-3xl font-bold tracking-tight">Typography</h1>
@@ -31,7 +31,7 @@ function TypographyPage() {
                 <p className="text-muted-foreground">
                     Font scale, weights, line heights, and text utilities used across the app.
                 </p>
-            </motion.div>
+            </m.div>
 
             <Separator />
 

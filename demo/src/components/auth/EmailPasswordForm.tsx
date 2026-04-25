@@ -1,5 +1,5 @@
 import { useForm } from '@tanstack/react-form';
-import { motion, AnimatePresence, type MotionProps } from 'motion/react';
+import { m, AnimatePresence, type MotionProps } from 'motion/react';
 import { Loader2, Eye, EyeOff, Check, X } from 'lucide-react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -105,7 +105,7 @@ export function EmailPasswordForm() {
 
     if (verificationEmail) {
         return (
-            <motion.div className="space-y-4 text-center" {...(variants.scaleIn as MotionProps)}>
+            <m.div className="space-y-4 text-center" {...(variants.scaleIn as MotionProps)}>
                 <div className="text-4xl">📧</div>
                 <h3 className="font-semibold text-lg">Check your inbox</h3>
                 <p className="text-sm text-muted-foreground">
@@ -132,14 +132,14 @@ export function EmailPasswordForm() {
                 >
                     Back to sign in
                 </Button>
-            </motion.div>
+            </m.div>
         );
     }
 
     if (resetSent) {
         const currentEmail = form.state.values.email;
         return (
-            <motion.div className="space-y-4 text-center" {...(variants.scaleIn as MotionProps)}>
+            <m.div className="space-y-4 text-center" {...(variants.scaleIn as MotionProps)}>
                 <div className="text-4xl">📧</div>
                 <h3 className="font-semibold text-lg">Check your email</h3>
                 <p className="text-sm text-muted-foreground">
@@ -155,14 +155,14 @@ export function EmailPasswordForm() {
                 >
                     Back to sign in
                 </Button>
-            </motion.div>
+            </m.div>
         );
     }
 
     return (
         <div className="space-y-4">
             <AnimatePresence mode="wait">
-                <motion.form
+                <m.form
                     key={mode}
                     {...(variants.formSwitch as MotionProps)}
                     onSubmit={(event) => {
@@ -257,7 +257,7 @@ export function EmailPasswordForm() {
                             </Button>
                         )}
                     />
-                </motion.form>
+                </m.form>
             </AnimatePresence>
 
             <div className="space-y-2 text-center text-sm">

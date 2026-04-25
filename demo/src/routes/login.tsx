@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, type MotionProps } from 'motion/react';
+import { AnimatePresence, m, type MotionProps } from 'motion/react';
 import { Mail, Smartphone, Globe, ShieldCheck } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
@@ -55,7 +55,7 @@ function LoginPage() {
 
     return (
         <div className="flex min-h-[calc(100vh-10rem)] flex-col items-center justify-center py-8">
-            <motion.div className="w-full max-w-md" {...(variants.fadeInUp as MotionProps)}>
+            <m.div className="w-full max-w-md" {...(variants.fadeInUp as MotionProps)}>
                 <div className="mb-6 text-center">
                     <h1 className="text-2xl font-bold">Welcome back</h1>
                     <p className="mt-1 text-sm text-muted-foreground">Choose your preferred sign-in method</p>
@@ -82,10 +82,10 @@ function LoginPage() {
                             </TabsList>
 
                             <AnimatePresence mode="wait">
-                                <motion.div key={activeTab} {...(variants.tabTitle as MotionProps)}>
+                                <m.div key={activeTab} {...(variants.tabTitle as MotionProps)}>
                                     <p className="text-base font-medium leading-normal">{activeTabData.title}</p>
                                     <p className="mt-0.5 text-xs text-muted-foreground">{activeTabData.description}</p>
-                                </motion.div>
+                                </m.div>
                             </AnimatePresence>
                         </div>
 
@@ -93,7 +93,7 @@ function LoginPage() {
 
                         <div className="px-6 pt-5">
                             <AnimatePresence mode="wait">
-                                <motion.div key={activeTab} {...(variants.tabSwitch as MotionProps)}>
+                                <m.div key={activeTab} {...(variants.tabSwitch as MotionProps)}>
                                     <TabsContent
                                         value="email"
                                         forceMount
@@ -122,7 +122,7 @@ function LoginPage() {
                                     >
                                         <TwoFactorForm />
                                     </TabsContent>
-                                </motion.div>
+                                </m.div>
                             </AnimatePresence>
                         </div>
                     </Tabs>
@@ -139,7 +139,7 @@ function LoginPage() {
                         View API docs
                     </a>
                 </p>
-            </motion.div>
+            </m.div>
         </div>
     );
 }

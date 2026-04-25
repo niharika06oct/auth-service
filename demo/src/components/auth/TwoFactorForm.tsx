@@ -1,4 +1,4 @@
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import { useForm } from '@tanstack/react-form';
 import { useRouter } from '@tanstack/react-router';
@@ -56,7 +56,7 @@ export function TwoFactorForm() {
     }
 
     return (
-        <motion.form
+        <m.form
             {...(variants.fadeInUp as MotionProps)}
             onSubmit={(event) => {
                 event.preventDefault();
@@ -119,6 +119,6 @@ export function TwoFactorForm() {
                 </button>
                 .
             </p>
-        </motion.form>
+        </m.form>
     );
 }

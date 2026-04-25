@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Component, Plus, Settings, User, Mail, Trash2, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +26,7 @@ function ComponentsPage() {
 
     return (
         <div className="space-y-10 py-4">
-            <motion.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
+            <m.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
                 <div className="flex items-center gap-2">
                     <Component className="h-6 w-6 text-primary" />
                     <h1 className="text-3xl font-bold tracking-tight">Components</h1>
@@ -34,7 +34,7 @@ function ComponentsPage() {
                 <p className="text-muted-foreground">
                     Core UI primitives — buttons, badges, avatars, tabs, and layout helpers.
                 </p>
-            </motion.div>
+            </m.div>
 
             <Separator />
 

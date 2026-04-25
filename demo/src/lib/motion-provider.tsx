@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import { LazyMotion, domAnimation } from 'motion/react';
 import { MOTION_PRESETS, DEFAULT_PRESET_ID, type MotionPresetId, type MotionVariants } from './motion-presets';
 
 const STORAGE_KEY = 'motion-preset';
@@ -49,7 +50,9 @@ export function MotionProvider({ children }: { children: ReactNode }) {
                 availablePresets: MOTION_PRESETS,
             }}
         >
-            {children}
+            <LazyMotion features={domAnimation} strict>
+                {children}
+            </LazyMotion>
         </MotionContext.Provider>
     );
 }

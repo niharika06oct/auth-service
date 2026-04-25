@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { useForm } from '@tanstack/react-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -48,7 +48,7 @@ function SecurityPage() {
     return (
         <TooltipProvider>
             <div className="space-y-8 max-w-2xl mx-auto">
-                <motion.div {...(variants.fadeInDown as MotionProps)}>
+                <m.div {...(variants.fadeInDown as MotionProps)}>
                     <h1 className="text-2xl font-bold flex items-center gap-2">
                         <Shield className="h-6 w-6 text-primary" />
                         Security Center
@@ -56,19 +56,19 @@ function SecurityPage() {
                     <p className="text-muted-foreground mt-1">
                         Manage your password, active sessions, and account settings.
                     </p>
-                </motion.div>
+                </m.div>
 
-                <motion.div {...(variants.cardContainer as MotionProps)} className="space-y-6">
-                    <motion.div {...(variants.cardItem as MotionProps)}>
+                <m.div {...(variants.cardContainer as MotionProps)} className="space-y-6">
+                    <m.div {...(variants.cardItem as MotionProps)}>
                         <ChangePasswordCard />
-                    </motion.div>
-                    <motion.div {...(variants.cardItem as MotionProps)}>
+                    </m.div>
+                    <m.div {...(variants.cardItem as MotionProps)}>
                         <ActiveSessionsCard />
-                    </motion.div>
-                    <motion.div {...(variants.cardItem as MotionProps)}>
+                    </m.div>
+                    <m.div {...(variants.cardItem as MotionProps)}>
                         <DangerZoneCard />
-                    </motion.div>
-                </motion.div>
+                    </m.div>
+                </m.div>
             </div>
         </TooltipProvider>
     );

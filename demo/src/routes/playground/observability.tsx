@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Activity, Send, Flag, FlaskConical, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -366,7 +366,7 @@ function ObservabilityPage() {
 
     return (
         <div className="space-y-10 py-4">
-            <motion.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
+            <m.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
                 <div className="flex items-center gap-2">
                     <Activity className="h-6 w-6 text-primary" />
                     <h1 className="text-3xl font-bold tracking-tight">Observability</h1>
@@ -376,7 +376,7 @@ function ObservabilityPage() {
                     stock Firebase SDKs. Requests go directly to Google&apos;s domains; ad blockers
                     will silently drop them for affected users.
                 </p>
-            </motion.div>
+            </m.div>
 
             <Separator />
 

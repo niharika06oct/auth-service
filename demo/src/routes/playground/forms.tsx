@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useForm } from '@tanstack/react-form';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { FormInput } from 'lucide-react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -135,7 +135,7 @@ function FormsPage() {
 
     return (
         <div className="space-y-10 py-4">
-            <motion.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
+            <m.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
                 <div className="flex items-center gap-2">
                     <FormInput className="h-6 w-6 text-primary" />
                     <h1 className="text-3xl font-bold tracking-tight">Forms</h1>
@@ -143,7 +143,7 @@ function FormsPage() {
                 <p className="text-muted-foreground">
                     Input primitives, selection controls, and progress indicators — wired through TanStack Form.
                 </p>
-            </motion.div>
+            </m.div>
 
             <Separator />
 

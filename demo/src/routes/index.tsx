@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Mail, Smartphone, Globe, ShieldCheck, ArrowRight, Lock, Building2, Zap, Shield, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,33 +33,33 @@ function LandingPage() {
     return (
         <div className="space-y-20 py-12">
             {/* Hero */}
-            <motion.section className="text-center" {...(variants.fadeInUp as MotionProps)}>
-                <motion.div
+            <m.section className="text-center" {...(variants.fadeInUp as MotionProps)}>
+                <m.div
                     className="mb-4 inline-flex items-center gap-2 rounded-full border bg-muted px-4 py-1.5 text-sm text-muted-foreground"
                     {...(variants.heroItem(0.1) as MotionProps)}
                 >
                     <ShieldCheck className="h-4 w-4 text-primary" />
                     Powered by Better Auth v1.6
-                </motion.div>
+                </m.div>
 
-                <motion.h1
+                <m.h1
                     className="mt-6 text-4xl font-bold tracking-tight sm:text-6xl"
                     {...(variants.heroItem(0.2) as MotionProps)}
                 >
                     All auth methods,
                     <br />
                     <span className="text-primary">one place.</span>
-                </motion.h1>
+                </m.h1>
 
-                <motion.p
+                <m.p
                     className="mt-6 max-w-2xl mx-auto text-lg text-muted-foreground"
                     {...(variants.heroItem(0.3) as MotionProps)}
                 >
                     A live showcase of the CB Auth Service — email + password, phone OTP, Google OAuth, and TOTP 2FA
                     working against a real Better Auth backend.
-                </motion.p>
+                </m.p>
 
-                <motion.div
+                <m.div
                     className="mt-10 flex flex-wrap items-center justify-center gap-4"
                     {...(variants.heroItem(0.4) as MotionProps)}
                 >
@@ -74,10 +74,10 @@ function LandingPage() {
                             API Reference
                         </a>
                     </Button>
-                </motion.div>
+                </m.div>
 
                 {/* Feature pills */}
-                <motion.div
+                <m.div
                     className="mt-8 flex flex-wrap items-center justify-center gap-3"
                     {...(variants.heroItem(0.5) as MotionProps)}
                 >
@@ -93,26 +93,26 @@ function LandingPage() {
                             </span>
                         );
                     })}
-                </motion.div>
-            </motion.section>
+                </m.div>
+            </m.section>
 
             {/* Auth Method Cards */}
             <section>
-                <motion.h2
+                <m.h2
                     className="mb-8 text-center text-2xl font-semibold"
                     {...(variants.fadeInView as MotionProps)}
                 >
                     Supported authentication methods
-                </motion.h2>
+                </m.h2>
 
-                <motion.div
+                <m.div
                     className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
                     {...(variants.cardContainerInView as MotionProps)}
                 >
                     {LANDING_AUTH_METHODS.map((method) => {
                         const Icon = landingMethodIcons[method.icon];
                         return (
-                            <motion.div key={method.title} {...(variants.cardItem as MotionProps)}>
+                            <m.div key={method.title} {...(variants.cardItem as MotionProps)}>
                                 <Card className="h-full transition-shadow hover:shadow-md">
                                     <CardHeader className="pb-3">
                                         <div className={`mb-3 inline-flex rounded-lg p-2.5 ${method.bg}`}>
@@ -131,25 +131,25 @@ function LandingPage() {
                                         </CardDescription>
                                     </CardContent>
                                 </Card>
-                            </motion.div>
+                            </m.div>
                         );
                     })}
-                </motion.div>
+                </m.div>
             </section>
 
             {/* Explore section */}
             <section>
-                <motion.h2
+                <m.h2
                     className="mb-8 text-center text-2xl font-semibold"
                     {...(variants.fadeInView as MotionProps)}
                 >
                     Explore the playground
-                </motion.h2>
-                <motion.div
+                </m.h2>
+                <m.div
                     className="grid gap-6 sm:grid-cols-2"
                     {...(variants.cardContainerInView as MotionProps)}
                 >
-                    <motion.div {...(variants.cardItem as MotionProps)}>
+                    <m.div {...(variants.cardItem as MotionProps)}>
                         <Card className="h-full transition-shadow hover:shadow-md">
                             <CardHeader className="pb-3">
                                 <div className="mb-3 inline-flex rounded-lg bg-primary/10 p-2.5">
@@ -173,9 +173,9 @@ function LandingPage() {
                                 </Button>
                             </CardContent>
                         </Card>
-                    </motion.div>
+                    </m.div>
 
-                    <motion.div {...(variants.cardItem as MotionProps)}>
+                    <m.div {...(variants.cardItem as MotionProps)}>
                         <Card className="h-full transition-shadow hover:shadow-md">
                             <CardHeader className="pb-3">
                                 <div className="mb-3 inline-flex rounded-lg bg-primary/10 p-2.5">
@@ -199,12 +199,12 @@ function LandingPage() {
                                 </Button>
                             </CardContent>
                         </Card>
-                    </motion.div>
-                </motion.div>
+                    </m.div>
+                </m.div>
             </section>
 
             {/* CTA */}
-            <motion.section
+            <m.section
                 className="rounded-2xl border bg-muted/50 p-10 text-center"
                 {...(variants.fadeInUpView as MotionProps)}
             >
@@ -218,7 +218,7 @@ function LandingPage() {
                         <ArrowRight className="h-4 w-4" />
                     </Link>
                 </Button>
-            </motion.section>
+            </m.section>
         </div>
     );
 }

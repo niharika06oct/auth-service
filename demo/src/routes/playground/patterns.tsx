@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import {
     LayoutTemplate, Lock, Globe, Zap, ArrowRight, Star,
     Users, BarChart3, Bell, Settings, Server, Activity, CheckCircle2,
@@ -156,7 +156,7 @@ function PatternsPage() {
 
     return (
         <div className="space-y-16 py-4">
-            <motion.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
+            <m.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
                 <div className="flex items-center gap-2">
                     <LayoutTemplate className="h-6 w-6 text-primary" />
                     <h1 className="text-3xl font-bold tracking-tight">Patterns</h1>
@@ -164,19 +164,19 @@ function PatternsPage() {
                 <p className="text-muted-foreground">
                     Composed page sections ready to lift into real screens — hero, pricing, dashboard, and more.
                 </p>
-            </motion.div>
+            </m.div>
 
             <Separator />
 
             {/* ── Landing patterns ── */}
             <section className="space-y-10">
-                <motion.h2 className="text-lg font-semibold border-b pb-2" {...(variants.fadeInView as MotionProps)}>
+                <m.h2 className="text-lg font-semibold border-b pb-2" {...(variants.fadeInView as MotionProps)}>
                     Landing page patterns
-                </motion.h2>
+                </m.h2>
 
                 {/* Hero */}
                 <PatternBlock title="Hero section">
-                    <motion.div
+                    <m.div
                         {...(variants.fadeInUpView as MotionProps)}
                         className="rounded-2xl border bg-muted/30 p-10 text-center space-y-6"
                     >
@@ -200,12 +200,12 @@ function PatternsPage() {
                             </Button>
                             <Button size="lg" variant="outline">View docs</Button>
                         </div>
-                    </motion.div>
+                    </m.div>
                 </PatternBlock>
 
                 {/* Feature Grid */}
                 <PatternBlock title="Feature grid">
-                    <motion.div
+                    <m.div
                         className="grid gap-6 sm:grid-cols-3"
                         {...(variants.cardContainerInView as MotionProps)}
                     >
@@ -214,7 +214,7 @@ function PatternsPage() {
                             { icon: Globe, title: 'Per-tenant OAuth', desc: 'Every organisation brings its own Google app credentials.' },
                             { icon: Zap, title: 'Instant OTP', desc: 'SMS one-time passwords delivered in under 3 seconds.' },
                         ].map(({ icon: Icon, title, desc }) => (
-                            <motion.div key={title} {...(variants.cardItem as MotionProps)}>
+                            <m.div key={title} {...(variants.cardItem as MotionProps)}>
                                 <Card className="h-full">
                                     <CardHeader className="pb-3">
                                         <div className="mb-2 inline-flex rounded-lg bg-primary/10 p-2.5">
@@ -226,19 +226,19 @@ function PatternsPage() {
                                         <CardDescription>{desc}</CardDescription>
                                     </CardContent>
                                 </Card>
-                            </motion.div>
+                            </m.div>
                         ))}
-                    </motion.div>
+                    </m.div>
                 </PatternBlock>
 
                 {/* Pricing */}
                 <PatternBlock title="Pricing cards">
-                    <motion.div
+                    <m.div
                         className="grid gap-6 sm:grid-cols-3"
                         {...(variants.cardContainerInView as MotionProps)}
                     >
                         {MOCK_PRICING.map((plan) => (
-                            <motion.div key={plan.name} {...(variants.cardItem as MotionProps)}>
+                            <m.div key={plan.name} {...(variants.cardItem as MotionProps)}>
                                 <Card className={`h-full flex flex-col ${plan.badge ? 'border-primary shadow-md' : ''}`}>
                                     <CardHeader className="pb-3">
                                         <div className="flex items-center justify-between">
@@ -265,9 +265,9 @@ function PatternsPage() {
                                         <Button variant={plan.variant} className="w-full">{plan.cta}</Button>
                                     </CardContent>
                                 </Card>
-                            </motion.div>
+                            </m.div>
                         ))}
-                    </motion.div>
+                    </m.div>
                 </PatternBlock>
 
                 {/* Testimonials */}
@@ -314,18 +314,18 @@ function PatternsPage() {
 
             {/* ── Dashboard patterns ── */}
             <section className="space-y-10">
-                <motion.h2 className="text-lg font-semibold border-b pb-2" {...(variants.fadeInView as MotionProps)}>
+                <m.h2 className="text-lg font-semibold border-b pb-2" {...(variants.fadeInView as MotionProps)}>
                     Dashboard patterns
-                </motion.h2>
+                </m.h2>
 
                 {/* Stats row */}
                 <PatternBlock title="Stats row">
-                    <motion.div
+                    <m.div
                         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
                         {...(variants.cardContainerInView as MotionProps)}
                     >
                         {MOCK_STATS.map((stat) => (
-                            <motion.div key={stat.label} {...(variants.cardItem as MotionProps)}>
+                            <m.div key={stat.label} {...(variants.cardItem as MotionProps)}>
                                 <Card>
                                     <CardHeader className="pb-2">
                                         <CardDescription className="text-xs">{stat.label}</CardDescription>
@@ -337,9 +337,9 @@ function PatternsPage() {
                                         </div>
                                     </CardContent>
                                 </Card>
-                            </motion.div>
+                            </m.div>
                         ))}
-                    </motion.div>
+                    </m.div>
                 </PatternBlock>
 
                 {/* Activity feed */}

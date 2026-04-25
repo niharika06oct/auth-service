@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMotion } from '@/lib/motion-provider';
@@ -43,7 +43,7 @@ export function GoogleOAuthButton() {
                 </p>
             </div>
 
-            <motion.div {...(variants.pressable as MotionProps)}>
+            <m.div {...(variants.pressable as MotionProps)}>
                 <Button
                     variant="outline"
                     size="lg"
@@ -54,7 +54,7 @@ export function GoogleOAuthButton() {
                     {navigating ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
                     Continue with Google
                 </Button>
-            </motion.div>
+            </m.div>
 
             <p className="text-center text-xs text-muted-foreground">
                 Per-tenant Google OAuth — each organisation registers its own credentials via{' '}

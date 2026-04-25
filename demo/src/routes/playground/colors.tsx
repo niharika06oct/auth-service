@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Palette } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -50,7 +50,7 @@ function ColorsPage() {
     return (
         <div className="space-y-10 py-4">
             {/* Header */}
-            <motion.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
+            <m.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
                 <div className="flex items-center gap-2">
                     <Palette className="h-6 w-6 text-primary" />
                     <h1 className="text-3xl font-bold tracking-tight">Colors</h1>
@@ -58,7 +58,7 @@ function ColorsPage() {
                 <p className="text-muted-foreground">
                     Semantic color tokens defined as CSS custom properties. All colors adapt to light and dark mode.
                 </p>
-            </motion.div>
+            </m.div>
 
             <Separator />
 

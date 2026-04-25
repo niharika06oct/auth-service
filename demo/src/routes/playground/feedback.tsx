@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Bell, Info, CheckCircle2, AlertCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -27,7 +27,7 @@ function FeedbackPage() {
 
     return (
         <div className="space-y-10 py-4">
-            <motion.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
+            <m.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
                 <div className="flex items-center gap-2">
                     <Bell className="h-6 w-6 text-primary" />
                     <h1 className="text-3xl font-bold tracking-tight">Feedback</h1>
@@ -35,7 +35,7 @@ function FeedbackPage() {
                 <p className="text-muted-foreground">
                     Alerts, skeletons, spinners, and progress — all the ways to communicate state.
                 </p>
-            </motion.div>
+            </m.div>
 
             <Separator />
 

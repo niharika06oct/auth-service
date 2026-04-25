@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { useState, type ReactNode } from 'react';
 import { Link, Outlet, createRootRoute, HeadContent, Scripts, useRouterState } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Shield, LogOut, LayoutDashboard, User, Layers } from 'lucide-react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
@@ -111,9 +111,9 @@ function AnimatedOutlet() {
     const location = useRouterState({ select: (s) => s.location });
     const { variants } = useMotion();
     return (
-        <motion.div key={location.pathname} {...(variants.pageEnter as MotionProps)}>
+        <m.div key={location.pathname} {...(variants.pageEnter as MotionProps)}>
             <Outlet />
-        </motion.div>
+        </m.div>
     );
 }
 

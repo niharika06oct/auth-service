@@ -1,5 +1,5 @@
 import { createFileRoute, redirect, Link } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { User, Shield, Building2, Clock, Key, LogOut, ChevronRight } from 'lucide-react';
 import { authClient, type Session } from '@/lib/auth-client';
 import { getSessionServerFn } from '@/lib/server-session';
@@ -47,7 +47,7 @@ function DashboardPage() {
 
     return (
         <div className="space-y-8">
-            <motion.div
+            <m.div
                 {...(variants.fadeInDown as MotionProps)}
                 className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
             >
@@ -61,11 +61,11 @@ function DashboardPage() {
                     <LogOut className="h-4 w-4" />
                     Sign out
                 </Button>
-            </motion.div>
+            </m.div>
 
-            <motion.div {...(variants.cardContainer as MotionProps)} className="grid gap-6 md:grid-cols-2">
+            <m.div {...(variants.cardContainer as MotionProps)} className="grid gap-6 md:grid-cols-2">
                 {/* User info */}
-                <motion.div {...(variants.cardItem as MotionProps)}>
+                <m.div {...(variants.cardItem as MotionProps)}>
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-2">
@@ -103,10 +103,10 @@ function DashboardPage() {
                             />
                         </CardContent>
                     </Card>
-                </motion.div>
+                </m.div>
 
                 {/* Session info */}
-                <motion.div {...(variants.cardItem as MotionProps)}>
+                <m.div {...(variants.cardItem as MotionProps)}>
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-2">
@@ -139,10 +139,10 @@ function DashboardPage() {
                             />
                         </CardContent>
                     </Card>
-                </motion.div>
+                </m.div>
 
                 {/* Organisations */}
-                <motion.div {...(variants.cardItem as MotionProps)} className="md:col-span-2">
+                <m.div {...(variants.cardItem as MotionProps)} className="md:col-span-2">
                     <Card>
                         <CardHeader>
                             <div className="flex items-center justify-between">
@@ -163,7 +163,7 @@ function DashboardPage() {
                             ) : (
                                 <div className="space-y-2">
                                     {orgs.map((org, i) => (
-                                        <motion.div
+                                        <m.div
                                             key={org.id}
                                             {...(variants.listItem(i) as MotionProps)}
                                             className="flex items-center justify-between rounded-lg border p-3"
@@ -176,16 +176,16 @@ function DashboardPage() {
                                                 {(org as { members?: Array<{ role?: string }> }).members?.[0]?.role ??
                                                     'member'}
                                             </Badge>
-                                        </motion.div>
+                                        </m.div>
                                     ))}
                                 </div>
                             )}
                         </CardContent>
                     </Card>
-                </motion.div>
+                </m.div>
 
                 {/* Actions */}
-                <motion.div {...(variants.cardItem as MotionProps)} className="md:col-span-2">
+                <m.div {...(variants.cardItem as MotionProps)} className="md:col-span-2">
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-2">
@@ -222,8 +222,8 @@ function DashboardPage() {
                             </div>
                         </CardContent>
                     </Card>
-                </motion.div>
-            </motion.div>
+                </m.div>
+            </m.div>
         </div>
     );
 }

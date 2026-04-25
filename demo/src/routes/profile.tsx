@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useState } from 'react';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { useForm } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -46,24 +46,24 @@ function ProfilePage() {
 
     return (
         <div className="space-y-8 max-w-xl mx-auto">
-            <motion.div {...(variants.fadeInDown as MotionProps)}>
+            <m.div {...(variants.fadeInDown as MotionProps)}>
                 <h1 className="text-2xl font-bold">Profile</h1>
                 <p className="text-muted-foreground">Manage your account and security settings.</p>
-            </motion.div>
+            </m.div>
 
-            <motion.div {...(variants.cardContainer as MotionProps)} className="space-y-6">
-                <motion.div {...(variants.cardItem as MotionProps)}>
+            <m.div {...(variants.cardContainer as MotionProps)} className="space-y-6">
+                <m.div {...(variants.cardItem as MotionProps)}>
                     <UserInfoCard session={session} />
-                </motion.div>
+                </m.div>
 
-                <motion.div {...(variants.cardItem as MotionProps)}>
+                <m.div {...(variants.cardItem as MotionProps)}>
                     <TwoFactorCard session={session} />
-                </motion.div>
+                </m.div>
 
-                <motion.div {...(variants.cardItem as MotionProps)}>
+                <m.div {...(variants.cardItem as MotionProps)}>
                     <SignOutCard />
-                </motion.div>
-            </motion.div>
+                </m.div>
+            </m.div>
         </div>
     );
 }
@@ -268,7 +268,7 @@ function TwoFactorCard({ session }: { session: ClientSession }) {
                 )}
 
                 {step === 'qr' && (
-                    <motion.div {...(variants.qrReveal as MotionProps)} className="space-y-4">
+                    <m.div {...(variants.qrReveal as MotionProps)} className="space-y-4">
                         <p className="text-sm text-muted-foreground">
                             Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.).
                         </p>
@@ -320,11 +320,11 @@ function TwoFactorCard({ session }: { session: ClientSession }) {
                                 )}
                             />
                         </form>
-                    </motion.div>
+                    </m.div>
                 )}
 
                 {step === 'backup' && (
-                    <motion.div {...(variants.scaleReveal as MotionProps)} className="space-y-4">
+                    <m.div {...(variants.scaleReveal as MotionProps)} className="space-y-4">
                         <div className="rounded-lg bg-muted p-3">
                             <p className="text-sm font-medium">2FA is now active! 🎉</p>
                             <p className="mt-1 text-xs text-muted-foreground">
@@ -351,7 +351,7 @@ function TwoFactorCard({ session }: { session: ClientSession }) {
                         <Button size="sm" onClick={() => setStep('idle')}>
                             Done
                         </Button>
-                    </motion.div>
+                    </m.div>
                 )}
 
                 {isEnabled && step === 'idle' && (

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import {
     Type,
     Palette,
@@ -99,7 +99,7 @@ function PlaygroundOverview() {
 
     return (
         <div className="space-y-10 py-4">
-            <motion.div {...(variants.fadeInUp as MotionProps)} className="space-y-3">
+            <m.div {...(variants.fadeInUp as MotionProps)} className="space-y-3">
                 <div className="flex items-center gap-2">
                     <Layers className="h-6 w-6 text-primary" />
                     <h1 className="text-3xl font-bold tracking-tight">Design System</h1>
@@ -113,16 +113,16 @@ function PlaygroundOverview() {
                     <Badge variant="secondary">6 component pages</Badge>
                     <Badge variant="outline">1 pattern page</Badge>
                 </div>
-            </motion.div>
+            </m.div>
 
             <Separator />
 
-            <motion.div
+            <m.div
                 className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
                 {...(variants.cardContainerInView as MotionProps)}
             >
                 {SECTIONS.map(({ to, icon: Icon, label, description, badge }) => (
-                    <motion.div key={to} {...(variants.cardItem as MotionProps)}>
+                    <m.div key={to} {...(variants.cardItem as MotionProps)}>
                         <Link to={to} className="block h-full">
                             <Card className="h-full transition-colors hover:border-primary/40 hover:bg-muted/30">
                                 <CardHeader className="pb-2">
@@ -146,9 +146,9 @@ function PlaygroundOverview() {
                                 </CardContent>
                             </Card>
                         </Link>
-                    </motion.div>
+                    </m.div>
                 ))}
-            </motion.div>
+            </m.div>
         </div>
     );
 }

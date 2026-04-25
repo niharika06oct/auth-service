@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { motion, type MotionProps } from 'motion/react';
+import { m, type MotionProps } from 'motion/react';
 import { Table2, MoreHorizontal, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -65,7 +65,7 @@ function DataPage() {
 
     return (
         <div className="space-y-10 py-4">
-            <motion.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
+            <m.div {...(variants.fadeInUp as MotionProps)} className="space-y-2">
                 <div className="flex items-center gap-2">
                     <Table2 className="h-6 w-6 text-primary" />
                     <h1 className="text-3xl font-bold tracking-tight">Data Display</h1>
@@ -73,7 +73,7 @@ function DataPage() {
                 <p className="text-muted-foreground">
                     Tables, accordions, scroll areas, and other data-oriented components.
                 </p>
-            </motion.div>
+            </m.div>
 
             <Separator />
 

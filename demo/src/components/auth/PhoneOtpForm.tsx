@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { motion, AnimatePresence, type MotionProps } from 'motion/react';
+import { m, AnimatePresence, type MotionProps } from 'motion/react';
 import { Loader2, ArrowRight, RotateCcw } from 'lucide-react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -99,7 +99,7 @@ export function PhoneOtpForm() {
     return (
         <AnimatePresence mode="wait">
             {step === 'phone' ? (
-                <motion.form
+                <m.form
                     key="phone"
                     {...(variants.formSwitch as MotionProps)}
                     onSubmit={(event) => {
@@ -145,9 +145,9 @@ export function PhoneOtpForm() {
                             </Button>
                         )}
                     />
-                </motion.form>
+                </m.form>
             ) : (
-                <motion.div key="otp" {...(variants.formSwitch as MotionProps)} className="space-y-5">
+                <m.div key="otp" {...(variants.formSwitch as MotionProps)} className="space-y-5">
                     <div className="text-center">
                         <p className="text-sm text-muted-foreground">
                             Enter the 6-digit OTP sent to <strong>+91 {currentPhone}</strong>
@@ -159,7 +159,7 @@ export function PhoneOtpForm() {
                         children={(field) => (
                             <div className="flex justify-center gap-2" onPaste={handleOtpPaste}>
                                 {field.state.value.map((digit, index) => (
-                                    <motion.input
+                                    <m.input
                                         key={index}
                                         ref={(element) => {
                                             inputsRef.current[index] = element;
@@ -206,7 +206,7 @@ export function PhoneOtpForm() {
                             {countdown > 0 ? `Resend in ${countdown}s` : 'Resend OTP'}
                         </button>
                     </div>
-                </motion.div>
+                </m.div>
             )}
         </AnimatePresence>
     );
