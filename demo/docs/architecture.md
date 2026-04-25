@@ -81,7 +81,6 @@ See [vite.config.ts](../vite.config.ts).
 - Port: `3001`.
 - Proxy:
   - `/api/auth/*` → `VITE_AUTH_URL` (default `http://localhost:4000`), with `X-Forwarded-Host: localhost:3001` injected to simulate the production reverse proxy's tenant-detection behavior.
-  - `/_p/s.js` → `googletagmanager.com/gtag/js`, `/_p/m/*` → `google-analytics.com/*`, `/_p/fl/*` → `firebaselogging.googleapis.com/*`, `/_p/flp/*` → `firebaselogging-pa.googleapis.com/*` — same-origin Firebase Analytics + Performance transport. The production server entry [src/server.ts](../src/server.ts) implements the same mapping. See [observability.md](./observability.md).
 - Env vars:
   - `VITE_AUTH_URL` — auth-service base URL.
   - `VITE_GOOGLE_ENABLED` — show/hide the Google OAuth button.

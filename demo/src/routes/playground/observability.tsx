@@ -47,9 +47,10 @@ function AnalyticsTester() {
                     <CardTitle className="text-base">Analytics tester</CardTitle>
                 </div>
                 <CardDescription>
-                    Fires a custom GA4 event via the same-origin{' '}
-                    <code className="rounded bg-muted px-1 py-0.5 text-xs">/_p/m/g/collect</code>{' '}
-                    proxy. Inspect DevTools → Network → filter <code>_p</code> to confirm.
+                    Fires a custom GA4 event directly to{' '}
+                    <code className="rounded bg-muted px-1 py-0.5 text-xs">google-analytics.com/g/collect</code>.
+                    Inspect DevTools → Network → filter <code>collect</code> to confirm. Ad
+                    blockers will drop these requests.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -371,8 +372,9 @@ function ObservabilityPage() {
                     <h1 className="text-3xl font-bold tracking-tight">Observability</h1>
                 </div>
                 <p className="max-w-2xl text-muted-foreground">
-                    Firebase Analytics, Remote Config, and A/B experiments — all routed through the
-                    same-origin <code>/_p</code> proxy so adblockers can&apos;t drop them.
+                    Firebase Analytics, Remote Config, and A/B experiments — wired up with the
+                    stock Firebase SDKs. Requests go directly to Google&apos;s domains; ad blockers
+                    will silently drop them for affected users.
                 </p>
             </motion.div>
 

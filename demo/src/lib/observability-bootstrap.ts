@@ -12,10 +12,9 @@ import { activateRemoteConfig } from '@/features/experiments/firebase-experiment
  * commits no-op.
  *
  * Order:
- *  1. The inline OBSERVABILITY_INIT_SCRIPT in __root.tsx has already pre-set
- *     dataLayer with `transport_url` before this effect runs.
- *  2. `getAnalyticsLazy()` resolves Firebase Analytics with matching options.
- *  3. Subscribe to the router so SPA navigations also fire `page_view`. The
+ *  1. `getAnalyticsLazy()` resolves Firebase Analytics; the SDK injects gtag.js
+ *     against `googletagmanager.com` and starts beaconing to `google-analytics.com`.
+ *  2. Subscribe to the router so SPA navigations also fire `page_view`. The
  *     initial paint also gets a page_view (subscriber fires on the first
  *     `onResolved` after hydration).
  */
