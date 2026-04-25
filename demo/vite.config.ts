@@ -6,6 +6,16 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 import { compression } from 'vite-plugin-compression2';
 
 export default defineConfig({
+    build: {
+        rollupOptions: {
+            output: {
+                experimentalMinChunkSize: 10_000,
+                manualChunks(id) {
+                    if (id.includes('node_modules')) return 'vendor';
+                },
+            },
+        },
+    },
     server: {
         port: 3001,
         proxy: {
