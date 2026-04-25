@@ -15,7 +15,6 @@ import { MotionProvider, useMotion } from '@/lib/motion-provider';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { createQueryClient } from '@/lib/query-client';
 import { useObservabilityBootstrap } from '@/lib/observability-bootstrap';
-import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '@/styles/globals.css';
 
 /**
@@ -39,16 +38,6 @@ export const Route = createRootRoute({
             { title: 'Auth Demo — CB Auth Service' },
         ],
         links: [
-            // Preload the latin Inter subset — it's the font for nearly all UI
-            // text and is fetched via @font-face in the bundled CSS, so without
-            // a preload it sits behind the CSS in the critical chain.
-            {
-                rel: 'preload',
-                href: interLatinWoff2,
-                as: 'font',
-                type: 'font/woff2',
-                crossOrigin: 'anonymous',
-            },
             // Firebase Analytics + Remote Config fire shortly after hydration
             // from useObservabilityBootstrap. Preconnect shaves the TLS+DNS
             // handshakes off the critical path of the first beacon.
@@ -63,7 +52,7 @@ export const Route = createRootRoute({
 
 function NavBar() {
     const { serverSession } = Route.useLoaderData();
-    const { data: liveSession, isPending } = authClient.useSession();
+    const { data: liveSession } = authClient.useSession();
     const { signOut, isSigningOut } = useSessionActions();
     // serverSession is available immediately (fetched server-side); liveSession
     // takes over once the client hydrates, keeping the nav in sync thereafter.
@@ -104,15 +93,9 @@ function NavBar() {
                             </Button>
                         </>
                     ) : (
-                        <>
-                            {isPending ? (
-                                <div className="h-8 w-20 animate-pulse rounded-md border border-border bg-muted/70" />
-                            ) : (
-                                <Button asChild size="sm">
-                                    <Link to="/login">Sign in</Link>
-                                </Button>
-                            )}
-                        </>
+                        <Button asChild size="sm">
+                            <Link to="/login">Sign in</Link>
+                        </Button>
                     )}
                     <Button asChild variant="ghost" size="sm">
                         <Link to="/playground">
