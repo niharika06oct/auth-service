@@ -45,6 +45,10 @@ const THEME_INIT_SCRIPT = `(function(){try{var ds=localStorage.getItem('design-s
  *    defeating the whole proxy. We intercept createElement and silently drop
  *    any `src` assignment pointing at googletagmanager.com. gtag.js is
  *    already loaded via our same-origin tag, so nothing functional is lost.
+ *
+ *    `String(v)` is required because Firebase wraps the URL in a
+ *    `TrustedScriptURL` object on browsers that expose `window.trustedTypes`
+ *    (Chromium). A `typeof v === 'string'` check misses those.
  */
 const OBSERVABILITY_INIT_SCRIPT = `
 window.dataLayer=window.dataLayer||[];
@@ -58,7 +62,7 @@ var srcDesc=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');
 document.createElement=function(tag){
 var el=origCreate(tag);
 if(typeof tag==='string'&&tag.toLowerCase()==='script'){
-Object.defineProperty(el,'src',{configurable:true,get:function(){return srcDesc.get.call(this);},set:function(v){if(typeof v==='string'&&v.indexOf('https://www.googletagmanager.com/')===0)return;srcDesc.set.call(this,v);}});
+Object.defineProperty(el,'src',{configurable:true,get:function(){return srcDesc.get.call(this);},set:function(v){if(v!=null&&String(v).indexOf('https://www.googletagmanager.com/')===0)return;srcDesc.set.call(this,v);}});
 }
 return el;
 };
