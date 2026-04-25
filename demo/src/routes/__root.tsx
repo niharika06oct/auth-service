@@ -14,6 +14,8 @@ import { ThemeProvider, useTheme } from '@/lib/theme-provider';
 import { MotionProvider, useMotion } from '@/lib/motion-provider';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { createQueryClient } from '@/lib/query-client';
+import { FIREBASE_MEASUREMENT_ID, ANALYTICS_PROXY_PATH } from '@/lib/firebase';
+import { useObservabilityBootstrap } from '@/lib/observability-bootstrap';
 import '@/styles/globals.css';
 
 /**
@@ -23,6 +25,45 @@ import '@/styles/globals.css';
  * ThemeProvider in src/lib/theme-provider.tsx.
  */
 const THEME_INIT_SCRIPT = `(function(){try{var ds=localStorage.getItem('design-system');var m=localStorage.getItem('theme-mode');if(!ds||!m){var legacy=localStorage.getItem('theme');var map={light:['default','light'],dark:['default','dark'],notion:['notion','light'],linear:['linear','dark'],vercel:['vercel','light'],mastercard:['mastercard','light']};if(legacy&&map[legacy]){ds=ds||map[legacy][0];m=m||map[legacy][1];}}if(!m)m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!ds)ds='default';var r=document.documentElement;if(ds!=='default')r.classList.add('ds-'+ds);if(m==='dark')r.classList.add('dark');}catch(e){}})();`;
+
+/**
+ * Inline bootstrap that runs synchronously in <head> before any module JS.
+ *
+ * Two jobs:
+ *
+ * 1. Pre-create dataLayer + gtag stubs and queue a `config` call carrying our
+ *    same-origin `transport_url`. When gtag.js (loaded via the same-origin
+ *    `/_a/gtag/js` script tag below) executes, it dequeues this and routes
+ *    every beacon — including the first — through `/_a/g/collect`.
+ *
+ * 2. Block Firebase Analytics' duplicate gtag.js injection. `initializeAnalytics`
+ *    calls `document.createElement('script')` then sets `script.src` to
+ *    `https://www.googletagmanager.com/gtag/js?l=dataLayer&id=…` because its
+ *    internal `findGtagScriptOnPage` check only matches that exact host — it
+ *    doesn't recognize our same-origin proxy. Without this guard, every page
+ *    load fires a googletagmanager.com request that adblockers will drop,
+ *    defeating the whole proxy. We intercept createElement and silently drop
+ *    any `src` assignment pointing at googletagmanager.com. gtag.js is
+ *    already loaded via our same-origin tag, so nothing functional is lost.
+ */
+const OBSERVABILITY_INIT_SCRIPT = `
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+window.gtag=window.gtag||gtag;
+gtag('js',new Date());
+gtag('config','${FIREBASE_MEASUREMENT_ID}',{transport_url:location.origin+'${ANALYTICS_PROXY_PATH}',send_page_view:false});
+(function(){
+var origCreate=document.createElement.bind(document);
+var srcDesc=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');
+document.createElement=function(tag){
+var el=origCreate(tag);
+if(typeof tag==='string'&&tag.toLowerCase()==='script'){
+Object.defineProperty(el,'src',{configurable:true,get:function(){return srcDesc.get.call(this);},set:function(v){if(typeof v==='string'&&v.indexOf('https://www.googletagmanager.com/')===0)return;srcDesc.set.call(this,v);}});
+}
+return el;
+};
+})();
+`;
 
 export const Route = createRootRoute({
     beforeLoad: async () => {
@@ -35,6 +76,14 @@ export const Route = createRootRoute({
             { charSet: 'utf-8' },
             { name: 'viewport', content: 'width=device-width, initial-scale=1' },
             { title: 'Auth Demo — CB Auth Service' },
+        ],
+        scripts: [
+            // Same-origin gtag.js. Loads asynchronously and dequeues the
+            // pre-staged config from OBSERVABILITY_INIT_SCRIPT below.
+            {
+                src: `${ANALYTICS_PROXY_PATH}/gtag/js?id=${FIREBASE_MEASUREMENT_ID}`,
+                async: true,
+            },
         ],
     }),
     component: RootComponent,
@@ -123,6 +172,7 @@ function ThemedToaster() {
 
 function RootComponent() {
     const [queryClient] = useState(() => createQueryClient());
+    useObservabilityBootstrap();
     return (
         <RootDocument>
             <QueryClientProvider client={queryClient}>
@@ -148,6 +198,9 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
                 <HeadContent />
                 {/* Runs before first paint to prevent flash of wrong theme */}
                 <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+                {/* Runs before gtag.js arrives so the first beacon already
+                    knows the same-origin transport. See OBSERVABILITY_INIT_SCRIPT. */}
+                <script dangerouslySetInnerHTML={{ __html: OBSERVABILITY_INIT_SCRIPT }} />
             </head>
             <body className="min-h-screen bg-background font-sans antialiased" suppressHydrationWarning>
                 {children}

@@ -9,3 +9,4 @@ Reference docs for conventions, wiring, and patterns used in this demo. Keep the
 - [theming.md](./theming.md) — Theme provider, semantic tokens, adding a theme
 - [motion.md](./motion.md) — Motion presets, named variants, `AnimatePresence`
 - [playground.md](./playground.md) — What the playground covers + how to add a page
+- [observability.md](./observability.md) — Firebase Analytics, Remote Config, A/B experiments, and the same-origin `/_a` proxy

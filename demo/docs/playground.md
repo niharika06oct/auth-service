@@ -19,6 +19,7 @@ Layout: [src/routes/playground.tsx](../src/routes/playground.tsx) — sticky sid
 | Overlays | [playground/overlays.tsx](../src/routes/playground/overlays.tsx) | Dialog, Sheet, Tooltip, Dropdown |
 | Data Display | [playground/data.tsx](../src/routes/playground/data.tsx) | Tables, Accordion, ScrollArea |
 | Patterns | [playground/patterns.tsx](../src/routes/playground/patterns.tsx) | Landing (hero, feature grid, pricing, testimonials, FAQ) + Dashboard (KPI cards, activity feed, action grid) |
+| Observability | [playground/observability.tsx](../src/routes/playground/observability.tsx) | Analytics tester, Remote Config viewer, A/B experiment harness — see [observability.md](./observability.md) |
 
 ## How to use it
 

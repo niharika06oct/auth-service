@@ -62,6 +62,8 @@ RootDocument
 
 `AnimatedOutlet` wraps `<Outlet />` in a `motion.div` keyed by `location.pathname`, spreading `variants.pageEnter` so every route transition animates.
 
+`RootComponent` also calls `useObservabilityBootstrap()` — a single hydration effect that initializes Firebase Analytics, subscribes the router for SPA `page_view` events, and kicks off Remote Config + Performance in the background. See [observability.md](./observability.md).
+
 ## Routing
 
 - File-based via TanStack Router. `routeTree.gen.ts` is generated.
@@ -77,10 +79,13 @@ A synchronous inline script (`THEME_INIT_SCRIPT` in `__root.tsx`) runs before fi
 See [vite.config.ts](../vite.config.ts).
 
 - Port: `3001`.
-- Proxy: `/api/auth/*` → `VITE_AUTH_URL` (default `http://localhost:4000`), with `X-Forwarded-Host: localhost:3001` injected to simulate the production reverse proxy's tenant-detection behavior.
+- Proxy:
+  - `/api/auth/*` → `VITE_AUTH_URL` (default `http://localhost:4000`), with `X-Forwarded-Host: localhost:3001` injected to simulate the production reverse proxy's tenant-detection behavior.
+  - `/_a/gtag/*` → `https://www.googletagmanager.com/*` and `/_a/g/*` → `https://www.google-analytics.com/*` — same-origin Firebase Analytics transport. The production server entry [src/server.ts](../src/server.ts) implements the same mapping. See [observability.md](./observability.md).
 - Env vars:
   - `VITE_AUTH_URL` — auth-service base URL.
   - `VITE_GOOGLE_ENABLED` — show/hide the Google OAuth button.
+  - `VITE_FIREBASE_*` — Firebase web-app config (defaults baked in for the demo project). See [observability.md](./observability.md).
 
 ## TanStack Query defaults
 

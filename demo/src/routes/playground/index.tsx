@@ -10,6 +10,7 @@ import {
     Table2,
     LayoutTemplate,
     Layers,
+    Activity,
     ArrowRight,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -76,6 +77,13 @@ const SECTIONS = [
         icon: LayoutTemplate,
         label: 'Patterns',
         description: 'Hero sections, feature grids, pricing cards, dashboards, and FAQs.',
+        badge: 'Pattern',
+    },
+    {
+        to: '/playground/observability',
+        icon: Activity,
+        label: 'Observability',
+        description: 'Analytics events, Remote Config flags, and A/B experiments via the /_a proxy.',
         badge: 'Pattern',
     },
 ];

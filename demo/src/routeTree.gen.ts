@@ -19,6 +19,7 @@ import { Route as PlaygroundIndexRouteImport } from './routes/playground/index'
 import { Route as PlaygroundTypographyRouteImport } from './routes/playground/typography'
 import { Route as PlaygroundPatternsRouteImport } from './routes/playground/patterns'
 import { Route as PlaygroundOverlaysRouteImport } from './routes/playground/overlays'
+import { Route as PlaygroundObservabilityRouteImport } from './routes/playground/observability'
 import { Route as PlaygroundFormsRouteImport } from './routes/playground/forms'
 import { Route as PlaygroundFeedbackRouteImport } from './routes/playground/feedback'
 import { Route as PlaygroundDataRouteImport } from './routes/playground/data'
@@ -75,6 +76,11 @@ const PlaygroundOverlaysRoute = PlaygroundOverlaysRouteImport.update({
   path: '/overlays',
   getParentRoute: () => PlaygroundRoute,
 } as any)
+const PlaygroundObservabilityRoute = PlaygroundObservabilityRouteImport.update({
+  id: '/observability',
+  path: '/observability',
+  getParentRoute: () => PlaygroundRoute,
+} as any)
 const PlaygroundFormsRoute = PlaygroundFormsRouteImport.update({
   id: '/forms',
   path: '/forms',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/playground/data': typeof PlaygroundDataRoute
   '/playground/feedback': typeof PlaygroundFeedbackRoute
   '/playground/forms': typeof PlaygroundFormsRoute
+  '/playground/observability': typeof PlaygroundObservabilityRoute
   '/playground/overlays': typeof PlaygroundOverlaysRoute
   '/playground/patterns': typeof PlaygroundPatternsRoute
   '/playground/typography': typeof PlaygroundTypographyRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/playground/data': typeof PlaygroundDataRoute
   '/playground/feedback': typeof PlaygroundFeedbackRoute
   '/playground/forms': typeof PlaygroundFormsRoute
+  '/playground/observability': typeof PlaygroundObservabilityRoute
   '/playground/overlays': typeof PlaygroundOverlaysRoute
   '/playground/patterns': typeof PlaygroundPatternsRoute
   '/playground/typography': typeof PlaygroundTypographyRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/playground/data': typeof PlaygroundDataRoute
   '/playground/feedback': typeof PlaygroundFeedbackRoute
   '/playground/forms': typeof PlaygroundFormsRoute
+  '/playground/observability': typeof PlaygroundObservabilityRoute
   '/playground/overlays': typeof PlaygroundOverlaysRoute
   '/playground/patterns': typeof PlaygroundPatternsRoute
   '/playground/typography': typeof PlaygroundTypographyRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/playground/data'
     | '/playground/feedback'
     | '/playground/forms'
+    | '/playground/observability'
     | '/playground/overlays'
     | '/playground/patterns'
     | '/playground/typography'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/playground/data'
     | '/playground/feedback'
     | '/playground/forms'
+    | '/playground/observability'
     | '/playground/overlays'
     | '/playground/patterns'
     | '/playground/typography'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/playground/data'
     | '/playground/feedback'
     | '/playground/forms'
+    | '/playground/observability'
     | '/playground/overlays'
     | '/playground/patterns'
     | '/playground/typography'
@@ -286,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlaygroundOverlaysRouteImport
       parentRoute: typeof PlaygroundRoute
     }
+    '/playground/observability': {
+      id: '/playground/observability'
+      path: '/observability'
+      fullPath: '/playground/observability'
+      preLoaderRoute: typeof PlaygroundObservabilityRouteImport
+      parentRoute: typeof PlaygroundRoute
+    }
     '/playground/forms': {
       id: '/playground/forms'
       path: '/forms'
@@ -330,6 +349,7 @@ interface PlaygroundRouteChildren {
   PlaygroundDataRoute: typeof PlaygroundDataRoute
   PlaygroundFeedbackRoute: typeof PlaygroundFeedbackRoute
   PlaygroundFormsRoute: typeof PlaygroundFormsRoute
+  PlaygroundObservabilityRoute: typeof PlaygroundObservabilityRoute
   PlaygroundOverlaysRoute: typeof PlaygroundOverlaysRoute
   PlaygroundPatternsRoute: typeof PlaygroundPatternsRoute
   PlaygroundTypographyRoute: typeof PlaygroundTypographyRoute
@@ -342,6 +362,7 @@ const PlaygroundRouteChildren: PlaygroundRouteChildren = {
   PlaygroundDataRoute: PlaygroundDataRoute,
   PlaygroundFeedbackRoute: PlaygroundFeedbackRoute,
   PlaygroundFormsRoute: PlaygroundFormsRoute,
+  PlaygroundObservabilityRoute: PlaygroundObservabilityRoute,
   PlaygroundOverlaysRoute: PlaygroundOverlaysRoute,
   PlaygroundPatternsRoute: PlaygroundPatternsRoute,
   PlaygroundTypographyRoute: PlaygroundTypographyRoute,

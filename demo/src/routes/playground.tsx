@@ -11,6 +11,7 @@ import {
     PanelTop,
     Table2,
     LayoutTemplate,
+    Activity,
     Menu,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -46,6 +47,12 @@ const NAV_SECTIONS = [
         label: 'Patterns',
         items: [
             { to: '/playground/patterns', label: 'Patterns', icon: LayoutTemplate },
+        ],
+    },
+    {
+        label: 'Observability',
+        items: [
+            { to: '/playground/observability', label: 'Observability', icon: Activity },
         ],
     },
 ];
