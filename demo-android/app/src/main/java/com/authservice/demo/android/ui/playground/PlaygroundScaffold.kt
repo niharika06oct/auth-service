@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+import com.authservice.demo.android.ui.components.ThemeControls
 import com.authservice.demo.android.ui.nav.PlaygroundSlugs
 import com.authservice.demo.android.ui.playground.pages.ColorsPage
 import com.authservice.demo.android.ui.playground.pages.ComponentsPage
@@ -103,6 +104,7 @@ fun PlaygroundScaffold(onBack: () -> Unit) {
                             Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
                         }
                     },
+                    actions = { ThemeControls() },
                 )
             },
         ) { padding ->
@@ -163,6 +165,7 @@ fun PlaygroundScaffold(onBack: () -> Unit) {
                             }
                         },
                         actions = {
+                            ThemeControls()
                             IconButton(onClick = { scope.launch { drawerState.open() } }) {
                                 Icon(Icons.Outlined.Menu, contentDescription = "Menu")
                             }

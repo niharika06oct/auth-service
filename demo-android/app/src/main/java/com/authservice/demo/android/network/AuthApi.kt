@@ -53,6 +53,9 @@ interface AuthApi {
     @POST("api/auth/sign-out")
     suspend fun signOut(): AuthEnvelope<SignOutResponse>
 
+    @POST("api/auth/update-user")
+    suspend fun updateUser(@Body body: UpdateUserRequest): AuthEnvelope<GenericOk>
+
     /* ---------------- Organizations ---------------- */
 
     @POST("api/auth/organization/list")

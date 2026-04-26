@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.authservice.demo.android.theme.DesignPreset
 import com.authservice.demo.android.theme.ThemeMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,12 @@ class PreferencesStore @Inject constructor(
         prefs[KEY_MOTION_PRESET] ?: "standard"
     }
 
+    val designPreset: Flow<DesignPreset> = store.data.map { prefs ->
+        prefs[KEY_DESIGN_PRESET]?.let { value ->
+            DesignPreset.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
+        } ?: DesignPreset.GooglePay
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { prefs -> prefs[KEY_THEME_MODE] = mode.name }
     }
@@ -42,8 +49,13 @@ class PreferencesStore @Inject constructor(
         store.edit { prefs -> prefs[KEY_MOTION_PRESET] = preset }
     }
 
+    suspend fun setDesignPreset(preset: DesignPreset) {
+        store.edit { prefs -> prefs[KEY_DESIGN_PRESET] = preset.name }
+    }
+
     private companion object {
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         val KEY_MOTION_PRESET = stringPreferencesKey("motion_preset")
+        val KEY_DESIGN_PRESET = stringPreferencesKey("design_preset")
     }
 }

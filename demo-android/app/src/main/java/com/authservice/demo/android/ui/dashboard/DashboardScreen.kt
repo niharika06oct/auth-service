@@ -38,6 +38,7 @@ import com.authservice.demo.android.domain.UiState
 import com.authservice.demo.android.ui.auth.vm.SessionActionsViewModel
 import com.authservice.demo.android.ui.auth.vm.UiEvent
 import com.authservice.demo.android.ui.components.SectionHeader
+import com.authservice.demo.android.ui.components.ThemeControls
 import com.authservice.demo.android.ui.components.rememberErrorSnackbar
 
 @Composable
@@ -68,7 +69,12 @@ fun DashboardScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Dashboard") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Dashboard") },
+                actions = { ThemeControls() },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(

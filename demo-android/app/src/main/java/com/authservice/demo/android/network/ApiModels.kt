@@ -30,6 +30,9 @@ data class PhoneVerifyRequest(val phoneNumber: String, val code: String)
 data class GoogleIdTokenRequest(val idToken: String)
 
 @Serializable
+data class UpdateUserRequest(val name: String)
+
+@Serializable
 data class SetActiveOrgRequest(val organizationId: String)
 
 /* ---------------- Responses ---------------- */
