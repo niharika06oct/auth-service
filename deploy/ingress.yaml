@@ -3,12 +3,6 @@ kind: Ingress
 metadata:
   name: demo-fundingpulse
   namespace: default
-  annotations:
-    # Auth service identifies tenants via X-Forwarded-Host. nginx-ingress sets
-    # it by default, but force the value here so it's correct even when the
-    # upstream LB strips/rewrites the original Host header.
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      proxy_set_header X-Forwarded-Host demo.fundingpulse.com;
 spec:
   ingressClassName: nginx
   rules:
