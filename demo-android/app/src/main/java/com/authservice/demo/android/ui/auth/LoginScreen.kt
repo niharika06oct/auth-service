@@ -24,6 +24,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,6 +44,7 @@ import com.authservice.demo.android.ui.auth.vm.GoogleSignInViewModel
 import com.authservice.demo.android.ui.auth.vm.PhoneOtpViewModel
 import com.authservice.demo.android.ui.auth.vm.UiEvent
 import com.authservice.demo.android.ui.components.SectionHeader
+import com.authservice.demo.android.ui.components.ThemeControls
 import com.authservice.demo.android.ui.components.rememberErrorSnackbar
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -96,7 +98,15 @@ fun LoginScreen(
     var activeTab by remember { mutableStateOf(LoginTab.Email) }
     val motion = useMotion()
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Auth Demo") },
+                actions = { ThemeControls() },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { padding ->
         Box(
             modifier = Modifier
                 .padding(padding)

@@ -38,7 +38,7 @@ import com.authservice.demo.android.domain.UiState
 import com.authservice.demo.android.ui.auth.vm.SessionActionsViewModel
 import com.authservice.demo.android.ui.auth.vm.UiEvent
 import com.authservice.demo.android.ui.components.SectionHeader
-import com.authservice.demo.android.ui.components.ThemeSwitcherMenu
+import com.authservice.demo.android.ui.components.ThemeControls
 import com.authservice.demo.android.ui.components.rememberErrorSnackbar
 
 @Composable
@@ -72,7 +72,7 @@ fun DashboardScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Dashboard") },
-                actions = { ThemeSwitcherMenu() },
+                actions = { ThemeControls() },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

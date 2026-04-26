@@ -67,7 +67,7 @@ If you need a custom typeface (e.g. Inter), drop `.ttf` files into `app/src/main
 
 ## Theme switcher
 
-The theme picker lives at `Profile` (and is also reachable from the playground). It's a simple `SegmentedButtonRow` over `ThemeMode.entries` that calls `ThemeController.setMode(...)`.
+The theme controls live in top app bars through `ThemeControls`, including the default login screen. The visible switch toggles directly between `Light` and `Dark`; the gear menu exposes the full `System` / `Light` / `Dark` mode list plus every `DesignPreset`.
 
 ## Status / nav bar
 

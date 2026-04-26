@@ -12,6 +12,7 @@ import com.authservice.demo.android.network.GoogleIdTokenRequest
 import com.authservice.demo.android.network.PhoneSendOtpRequest
 import com.authservice.demo.android.network.PhoneVerifyRequest
 import com.authservice.demo.android.network.SetActiveOrgRequest
+import com.authservice.demo.android.network.UpdateUserRequest
 import com.authservice.demo.android.network.runAuthCall
 import retrofit2.HttpException
 import javax.inject.Inject
@@ -74,6 +75,10 @@ class AuthRepository @Inject constructor(
     suspend fun signOut() {
         runCatching { runAuthCall { api.signOut() } }
         tokenStore.clear()
+    }
+
+    suspend fun updateUser(name: String) {
+        runAuthCall { api.updateUser(UpdateUserRequest(name)) }
     }
 
     /* ---------------- Organizations + sessions ---------------- */
