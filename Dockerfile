@@ -5,12 +5,12 @@ RUN corepack enable
 # ── Dependencies ──────────────────────────────────────────────────────────────
 FROM base AS deps
 COPY package.json pnpm-lock.yaml* ./
-RUN pnpm install --frozen-lockfile --prod
+RUN pnpm install --prod
 
 # ── Build ─────────────────────────────────────────────────────────────────────
 FROM base AS build
 COPY package.json pnpm-lock.yaml* ./
-RUN pnpm install --frozen-lockfile
+RUN pnpm install
 COPY tsconfig.json ./
 COPY src ./src
 RUN pnpm build
@@ -22,6 +22,7 @@ ENV NODE_ENV=production
 
 COPY --from=deps  /app/node_modules ./node_modules
 COPY --from=build /app/dist         ./dist
+COPY --from=build /app/package.json ./package.json
 
 EXPOSE 4000
 
