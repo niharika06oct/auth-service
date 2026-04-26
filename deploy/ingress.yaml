@@ -1,0 +1,31 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo-fundingpulse
+  namespace: default
+  annotations:
+    # Auth service identifies tenants via X-Forwarded-Host. nginx-ingress sets
+    # it by default, but force the value here so it's correct even when the
+    # upstream LB strips/rewrites the original Host header.
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      proxy_set_header X-Forwarded-Host demo.fundingpulse.com;
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: demo.fundingpulse.com
+      http:
+        paths:
+          - path: /api/auth
+            pathType: Prefix
+            backend:
+              service:
+                name: auth-service
+                port:
+                  number: 4000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: demo-web
+                port:
+                  number: 3100
