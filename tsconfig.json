@@ -4,12 +4,13 @@
         "target": "ESNext",
         "module": "NodeNext",
         "moduleResolution": "NodeNext",
-        "lib": ["ESNext"],
+        "lib": ["ESNext", "DOM"],
         "outDir": "dist",
         "rootDir": "src",
         "sourceMap": true,
         "declaration": true,
-        "declarationMap": true
+        "declarationMap": true,
+        "skipLibCheck": true
     },
     "include": ["src"],
     "exclude": ["node_modules", "dist", "src/__tests__"]
