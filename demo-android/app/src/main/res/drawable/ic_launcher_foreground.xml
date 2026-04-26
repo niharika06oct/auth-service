@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A simple lock-shape mark; replace with your brand asset. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="22" android:translateY="22">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M32,18 L32,24 L40,24 C42.21,24 44,25.79 44,28 L44,52 C44,54.21 42.21,56 40,56 L24,56 C21.79,56 20,54.21 20,52 L20,28 C20,25.79 21.79,24 24,24 L32,24 L32,18 Z M32,8 C26.48,8 22,12.48 22,18 L22,24 L26,24 L26,18 C26,14.69 28.69,12 32,12 C35.31,12 38,14.69 38,18 L38,24 L42,24 L42,18 C42,12.48 37.52,8 32,8 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0.25"
+            android:pathData="M32,36 L32,44 L36,44 L36,36 Z M32,36" />
+    </group>
+</vector>

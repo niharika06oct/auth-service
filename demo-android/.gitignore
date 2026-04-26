@@ -1,0 +1,47 @@
+# Built artifacts
+*.iml
+.gradle
+/local.properties
+/.idea/
+/.kotlin/
+.DS_Store
+build/
+captures/
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+release/
+
+# Android Studio
+.navigation/
+.navigation
+*.log
+
+# Keystores (commit only public keys; never private)
+*.jks
+*.keystore
+keystore.properties
+
+# Hilt + KSP generated
+**/generated/
+**/generated/**
+
+# Profiling / coverage
+profile/
+coverage/
+**/jacoco/
+
+# Detekt baseline (track when curated)
+# detekt-baseline.xml
+
+# google-services.json (env-specific; commit when ready)
+google-services.json
