@@ -18,7 +18,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: demo-web
-          image: demo-web:latest
+          image: demo-web:0.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
