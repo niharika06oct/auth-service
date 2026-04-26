@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeController: ThemeController = androidx.hilt.navigation.compose.hiltViewModel()
             val themeMode by themeController.mode.collectAsState()
+            val designPreset by themeController.preset.collectAsState()
             val navController = rememberNavController()
 
             // Bootstrap observability once the NavController exists.
@@ -56,7 +57,11 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 LocalThemeController provides themeController,
             ) {
-                DemoTheme(themeMode = themeMode, themeController = themeController) {
+                DemoTheme(
+                    themeMode = themeMode,
+                    designPreset = designPreset,
+                    themeController = themeController,
+                ) {
                     MotionProvider(preferencesStore = preferencesStore) {
                         AppNavHost(navController = navController)
                     }

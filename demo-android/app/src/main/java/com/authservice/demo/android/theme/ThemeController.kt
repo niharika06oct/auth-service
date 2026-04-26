@@ -26,8 +26,18 @@ class ThemeController @Inject constructor(
         initialValue = ThemeMode.System,
     )
 
+    val preset: StateFlow<DesignPreset> = prefs.designPreset.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = DesignPreset.GooglePay,
+    )
+
     fun setMode(mode: ThemeMode) {
         viewModelScope.launch { prefs.setThemeMode(mode) }
+    }
+
+    fun setPreset(preset: DesignPreset) {
+        viewModelScope.launch { prefs.setDesignPreset(preset) }
     }
 }
 
