@@ -65,34 +65,7 @@ export const envSchema = z
             ),
 
         // Database
-        // z.string().url() rejects passwords that contain raw base64 characters
-        // (+, /, =). We normalise the userinfo before parsing so that passwords
-        // like "abc+def/ghi=" are accepted without requiring the caller to
-        // percent-encode them manually.
-        DATABASE_URL: z.string().refine(
-            (url) => {
-                try {
-                    new URL(url);
-                    return true;
-                } catch {
-                    // Re-try after percent-encoding each part of "user:password"
-                    const match = url.match(/^([a-zA-Z][a-zA-Z0-9+\-.]*:\/\/)([^@]+)@(.+)$/);
-                    if (!match) return false;
-                    try {
-                        const [, scheme, userinfo, rest] = match;
-                        const encodedUserinfo = userinfo
-                            .split(':')
-                            .map((part) => encodeURIComponent(part))
-                            .join(':');
-                        new URL(`${scheme}${encodedUserinfo}@${rest}`);
-                        return true;
-                    } catch {
-                        return false;
-                    }
-                }
-            },
-            { message: 'Invalid URL' }
-        ),
+        DATABASE_URL: z.string().min(32),
 
         // SMS provider (MSG91 — required in production for phone OTP)
         MSG91_API_KEY: z.string().optional(),
