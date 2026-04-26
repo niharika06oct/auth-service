@@ -60,7 +60,7 @@ RootDocument
             └── ThemedToaster
 ```
 
-`AnimatedOutlet` wraps `<Outlet />` in a `motion.div` keyed by `location.pathname`, spreading `variants.pageEnter` so every route transition animates.
+`AnimatedOutlet` wraps `<Outlet />` in a `motion.div` keyed by the **leaf match's pathname** (`state.matches[last].pathname`), spreading `variants.pageEnter` so every route transition animates. Avoid `state.location.pathname` (flips eagerly on click before loaders resolve, replays the *outgoing* route's animations) and `state.resolvedLocation.pathname` (set in a post-commit `useLayoutEffect` by `Transitioner`, replays the *incoming* route's animations). The leaf match's pathname updates in the same batch as the Outlet's content swap, so wrapper remount and content swap render together.
 
 `RootComponent` also calls `useObservabilityBootstrap()` — a single hydration effect that initializes Firebase Analytics, subscribes the router for SPA `page_view` events, and kicks off Remote Config + Performance in the background. See [observability.md](./observability.md).
 

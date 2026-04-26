@@ -112,10 +112,19 @@ function NavBar() {
 }
 
 function AnimatedOutlet() {
-    const location = useRouterState({ select: (s) => s.location });
+    // Key on the leaf match's pathname so the wrapper remount lands in the
+    // same render as the Outlet's content swap. `state.location` is too eager
+    // (flips on click before loaders resolve, replays the old route's mount
+    // animations inside a fresh wrapper) and `state.resolvedLocation` is too
+    // late (Transitioner sets it in a post-commit useLayoutEffect, so the new
+    // route mounts once with the old key, then remounts when the wrapper
+    // catches up — replays the new route's animations).
+    const matchPathname = useRouterState({
+        select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname,
+    });
     const { variants } = useMotion();
     return (
-        <m.div key={location.pathname} {...(variants.pageEnter as MotionProps)}>
+        <m.div key={matchPathname} {...(variants.pageEnter as MotionProps)}>
             <Outlet />
         </m.div>
     );
