@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Auth Demo</string>
+
+    <!-- Auth -->
+    <string name="login_title">Sign in</string>
+    <string name="login_subtitle">Choose how you want to authenticate</string>
+    <string name="tab_email">Email</string>
+    <string name="tab_phone">Phone</string>
+    <string name="tab_google">Google</string>
+
+    <string name="email_label">Email</string>
+    <string name="password_label">Password</string>
+    <string name="name_label">Name</string>
+    <string name="phone_label">Phone (+91)</string>
+    <string name="otp_label">OTP</string>
+    <string name="resend_in_seconds">Resend in %1$ds</string>
+    <string name="resend_otp">Resend code</string>
+    <string name="cd_password_visibility">Toggle password visibility</string>
+
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_sign_up">Create account</string>
+    <string name="action_send_otp">Send code</string>
+    <string name="action_verify">Verify</string>
+    <string name="action_continue_with_google">Continue with Google</string>
+    <string name="action_continue_with_browser">Use browser instead</string>
+    <string name="action_forgot">Forgot password?</string>
+    <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_revoke_others">Revoke other sessions</string>
+
+    <!-- Verify email -->
+    <string name="verify_email_title">Verify your email</string>
+    <string name="verify_email_body">We just need to confirm it\'s you. Check your inbox for a verification link.</string>
+    <string name="verify_email_resend">Resend verification email</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_organizations">Organizations</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_display_name">Display name</string>
+    <string name="profile_theme">Appearance</string>
+    <string name="profile_motion">Motion</string>
+
+    <!-- Security -->
+    <string name="security_title">Security</string>
+    <string name="security_active_sessions">Active sessions</string>
+
+    <!-- Playground -->
+    <string name="playground_title">Playground</string>
+    <string name="playground_subtitle">Design system reference</string>
+    <string name="playground_open">Open</string>
+    <string name="cd_open_drawer">Open navigation drawer</string>
+</resources>
