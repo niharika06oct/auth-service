@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { Shield, Key, AlertTriangle, Monitor, Trash2 } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
-import { getSessionServerFn } from '@/lib/server-session';
+import { getSessionCached } from '@/lib/server-session';
 import { runAuthCall, toastAuthError } from '@/features/auth/auth-mutation';
 import { PASSWORD_RULES, isPasswordValid } from '@/features/auth/constants';
 import { toast } from '@/hooks/use-toast';
@@ -35,10 +35,10 @@ import { useMotion } from '@/lib/motion-provider';
 
 export const Route = createFileRoute('/security')({
     beforeLoad: async ({ context }) => {
-        const session = context.serverSession ?? (await getSessionServerFn());
+        const session = context.serverSession ?? (await getSessionCached());
         if (!session) throw redirect({ to: '/login' });
     },
-    loader: async ({ context }) => ({ serverSession: context.serverSession ?? (await getSessionServerFn()) }),
+    loader: async ({ context }) => ({ serverSession: context.serverSession ?? (await getSessionCached()) }),
     component: SecurityPage,
 });
 

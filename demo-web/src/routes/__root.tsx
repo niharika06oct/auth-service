@@ -7,7 +7,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { authClient, type Session } from '@/lib/auth-client';
 import { useSessionActions } from '@/features/auth/use-session-actions';
-import { getSessionServerFn } from '@/lib/server-session';
+import { getSessionCached } from '@/lib/server-session';
 import { Button } from '@/components/ui/button';
 import { Toaster } from 'sonner';
 import { ThemeProvider, useTheme } from '@/lib/theme-provider';
@@ -28,7 +28,7 @@ const THEME_INIT_SCRIPT = `(function(){try{var ds=localStorage.getItem('design-s
 
 export const Route = createRootRoute({
     beforeLoad: async () => {
-        const serverSession = await getSessionServerFn();
+        const serverSession = await getSessionCached();
         return { serverSession };
     },
     loader: ({ context }) => ({ serverSession: context.serverSession }),

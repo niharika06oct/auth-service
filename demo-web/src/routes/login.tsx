@@ -11,12 +11,12 @@ import { GoogleOAuthButton } from '@/components/auth/GoogleOAuthButton';
 import { TwoFactorForm } from '@/components/auth/TwoFactorForm';
 import { LOGIN_TAB_DEFINITIONS, type LoginTabId } from '@/features/auth/constants';
 import { authClient } from '@/lib/auth-client';
-import { getSessionServerFn } from '@/lib/server-session';
+import { getSessionCached, invalidateSessionCache } from '@/lib/server-session';
 import { useMotion } from '@/lib/motion-provider';
 
 export const Route = createFileRoute('/login')({
     beforeLoad: async ({ context }) => {
-        const session = context.serverSession ?? (await getSessionServerFn());
+        const session = context.serverSession ?? (await getSessionCached());
         if (session) throw redirect({ to: '/dashboard' });
     },
     component: LoginPage,
@@ -39,6 +39,7 @@ function LoginPage() {
     useEffect(() => {
         if (!isPending && liveSession) {
             void (async () => {
+                invalidateSessionCache();
                 await router.invalidate();
                 await router.navigate({ to: '/dashboard', replace: true });
             })();

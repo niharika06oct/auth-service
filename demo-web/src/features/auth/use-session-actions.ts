@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { authClient } from '@/lib/auth-client';
+import { invalidateSessionCache } from '@/lib/server-session';
 import { toast } from '@/hooks/use-toast';
 import { runAuthCall, toastAuthError } from './auth-mutation';
 
@@ -18,6 +19,7 @@ export function useSessionActions() {
     const signOut = async () => {
         try {
             await signOutMutation.mutateAsync();
+            invalidateSessionCache();
             await router.invalidate();
             await router.navigate({ to: '/login' });
         } catch (err) {
