@@ -23,17 +23,3 @@ pool.on('error', (err) => {
     /* v8 ignore next */
     console.error('Unexpected pg pool error:', err);
 });
-
-/**
- * Creates the `better_auth` PostgreSQL schema if it does not yet exist.
- * Must be called once on startup before Better Auth runs any queries.
- */
-export async function initDb(): Promise<void> {
-    const client = await pool.connect();
-    try {
-        await client.query('CREATE SCHEMA IF NOT EXISTS better_auth');
-        console.log('PostgreSQL schema `better_auth` ready');
-    } finally {
-        client.release();
-    }
-}

@@ -71,34 +71,4 @@ describe('db module', () => {
         expect(errorSpy).toHaveBeenCalledWith('Unexpected pg pool error:', failure);
     });
 
-    it('creates the better_auth schema and releases the client', async () => {
-        const query = vi.fn(async () => ({}));
-        const release = vi.fn();
-        const client = { query, release };
-        const poolInstance = {
-            on: vi.fn(() => poolInstance),
-            connect: vi.fn(async () => client),
-        };
-        const PoolMock = vi.fn(function Pool() {
-            return poolInstance;
-        });
-        const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-
-        vi.doMock('pg', () => ({
-            Pool: PoolMock,
-        }));
-        vi.doMock('../../lib/env.js', () => ({
-            env: {
-                DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
-            },
-        }));
-
-        const { initDb } = await import('../../db.js');
-
-        await initDb();
-
-        expect(query).toHaveBeenCalledWith('CREATE SCHEMA IF NOT EXISTS better_auth');
-        expect(release).toHaveBeenCalledTimes(1);
-        expect(logSpy).toHaveBeenCalledWith('PostgreSQL schema `better_auth` ready');
-    });
 });

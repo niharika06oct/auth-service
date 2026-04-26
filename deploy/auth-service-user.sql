@@ -1,7 +1,8 @@
 -- 1. Create the user
 CREATE USER auth_svc WITH PASSWORD 'a-strong-password';
--- 2. Grant connect on the database
-GRANT CONNECT ON DATABASE your_db TO auth_svc;
+-- 2. Grant connect on the database (replace <your_db> with your actual database name,
+--    e.g. "postgres" on Supabase / "myapp" on a self-hosted cluster)
+GRANT CONNECT ON DATABASE <your_db> TO auth_svc;
 -- 3. Grant usage + create on the schema (DDL + DML access, scoped to better_auth only)
 GRANT USAGE, CREATE ON SCHEMA better_auth TO auth_svc;
 -- 4. Grant DML on all current tables

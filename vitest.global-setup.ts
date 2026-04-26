@@ -1,4 +1,5 @@
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { Pool } from 'pg';
 
 let container: StartedPostgreSqlContainer;
 
@@ -28,6 +29,13 @@ export async function setup(): Promise<void> {
     // Platform-level Google OAuth credentials used when no per-org config exists.
     process.env.GOOGLE_CLIENT_ID = 'test-google-client-id';
     process.env.GOOGLE_CLIENT_SECRET = 'test-google-client-secret';
+
+    const setupPool = new Pool({ connectionString: process.env.DATABASE_URL });
+    try {
+        await setupPool.query('CREATE SCHEMA IF NOT EXISTS better_auth');
+    } finally {
+        await setupPool.end();
+    }
 
     // Dynamic import so modules see the env vars we just set.
     const { auth } = await import('./src/auth.js');
