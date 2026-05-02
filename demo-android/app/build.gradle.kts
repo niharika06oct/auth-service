@@ -17,7 +17,13 @@ val localProps = Properties().apply {
 }
 
 fun localProp(name: String, default: String = ""): String =
-    (localProps.getProperty(name) ?: System.getenv(name) ?: default)
+    (findProperty(name) as? String)
+        ?: localProps.getProperty(name)
+        ?: System.getenv(name)
+        ?: default
+
+fun buildConfigString(value: String): String =
+    "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
 
 android {
     namespace = "com.authservice.demo.android"
@@ -32,19 +38,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
-
-        buildConfigField(
-            "String", "AUTH_BASE_URL",
-            "\"${localProp("AUTH_BASE_URL", "http://10.0.2.2:4000")}\""
-        )
-        buildConfigField(
-            "String", "GOOGLE_WEB_CLIENT_ID",
-            "\"${localProp("GOOGLE_WEB_CLIENT_ID")}\""
-        )
-        buildConfigField(
-            "boolean", "OBSERVABILITY_ENABLED",
-            localProp("OBSERVABILITY_ENABLED", "false")
-        )
 
         manifestPlaceholders["oauthCallbackScheme"] = "authdemo"
         manifestPlaceholders["oauthCallbackHost"] = "oauth-callback"
@@ -61,6 +54,63 @@ android {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
+            )
+        }
+    }
+
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            buildConfigField(
+                "String",
+                "AUTH_BASE_URL",
+                buildConfigString(
+                    localProp(
+                        "DEV_AUTH_BASE_URL",
+                        localProp("AUTH_BASE_URL", "http://10.0.2.2:4000")
+                    )
+                )
+            )
+            buildConfigField(
+                "String",
+                "GOOGLE_WEB_CLIENT_ID",
+                buildConfigString(
+                    localProp("DEV_GOOGLE_WEB_CLIENT_ID", localProp("GOOGLE_WEB_CLIENT_ID"))
+                )
+            )
+            buildConfigField(
+                "boolean",
+                "OBSERVABILITY_ENABLED",
+                localProp(
+                    "DEV_OBSERVABILITY_ENABLED",
+                    localProp("OBSERVABILITY_ENABLED", "false")
+                )
+            )
+        }
+        create("prod") {
+            dimension = "environment"
+            buildConfigField(
+                "String",
+                "AUTH_BASE_URL",
+                buildConfigString(localProp("PROD_AUTH_BASE_URL"))
+            )
+            buildConfigField(
+                "String",
+                "GOOGLE_WEB_CLIENT_ID",
+                buildConfigString(
+                    localProp("PROD_GOOGLE_WEB_CLIENT_ID", localProp("GOOGLE_WEB_CLIENT_ID"))
+                )
+            )
+            buildConfigField(
+                "boolean",
+                "OBSERVABILITY_ENABLED",
+                localProp(
+                    "PROD_OBSERVABILITY_ENABLED",
+                    localProp("OBSERVABILITY_ENABLED", "false")
+                )
             )
         }
     }

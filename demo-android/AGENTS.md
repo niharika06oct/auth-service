@@ -38,7 +38,7 @@ Run, in order:
 
 ```bash
 ./gradlew :app:lint :app:detekt
-./gradlew :app:testDebugUnitTest
+./gradlew :app:testDevDebugUnitTest
 ```
 
 Instrumented tests (`./gradlew :app:connectedDebugAndroidTest`) need an emulator and are optional during iteration. Run them before declaring a feature done.

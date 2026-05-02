@@ -4,7 +4,7 @@
 
 The repo already has `demo-web/`, a TanStack Start + React app that doubles as (a) a design-system playground and (b) a showcase for every authentication flow against the `auth-service` backend. We want a sibling `demo-android/` folder that does the same thing for Android — a runnable Jetpack Compose + Material 3 app demonstrating the same auth flows and a parallel design-system playground, with parallel `AGENTS.md` / `README.md` / `docs/` so future contributors and agents can navigate both demos with the same mental model.
 
-The intended outcome: a self-contained Android Studio project under `demo-android/` that builds with `./gradlew :app:installDebug`, talks to a locally running `auth-service`, and renders a playground catalog plus three working auth flows (Email+Password, Phone OTP +91, Google Sign-In).
+The intended outcome: a self-contained Android Studio project under `demo-android/` that builds with `./gradlew :app:installDevDebug`, talks to a locally running `auth-service`, and renders a playground catalog plus three working auth flows (Email+Password, Phone OTP +91, Google Sign-In).
 
 ## Decisions confirmed with user
 
@@ -61,7 +61,7 @@ demo-android/
 │   └── wrapper/
 │       ├── gradle-wrapper.jar
 │       └── gradle-wrapper.properties
-├── local.properties.example           # sdk.dir + AUTH_BASE_URL + GOOGLE_WEB_CLIENT_ID + FIREBASE_* template
+├── local.properties.example           # sdk.dir + DEV_/PROD_ auth settings + GOOGLE_WEB_CLIENT_ID + FIREBASE_* template
 └── docs/
     ├── README.md                      # Index — mirrors demo-web/docs/README.md
     ├── architecture.md                # Stack, package layout, single-Activity, Navigation Compose, provider tree
@@ -231,7 +231,7 @@ demo-android/app/
 
 Plugins in `app/build.gradle.kts`: `com.android.application`, `org.jetbrains.kotlin.android`, `org.jetbrains.kotlin.plugin.compose`, `org.jetbrains.kotlin.plugin.serialization`, `com.google.devtools.ksp`, `com.google.dagger.hilt.android`, `com.google.gms.google-services` (gated by Firebase enablement).
 
-`BuildConfig` fields surfaced from `local.properties` / env: `AUTH_BASE_URL`, `OBSERVABILITY_ENABLED`, `GOOGLE_WEB_CLIENT_ID`.
+`BuildConfig` fields surfaced from `local.properties` / env: `AUTH_BASE_URL`, `OBSERVABILITY_ENABLED`, `GOOGLE_WEB_CLIENT_ID`. The `dev`/`prod` flavors can override them with `DEV_*` and `PROD_*` values.
 
 ### Networking pattern (the TanStack Query equivalent)
 
@@ -339,8 +339,8 @@ Bootstrap and run:
 ```bash
 cd demo-android
 cp local.properties.example local.properties
-# Set sdk.dir, AUTH_BASE_URL=http://10.0.2.2:4000, GOOGLE_WEB_CLIENT_ID
-./gradlew :app:installDebug
+# Set sdk.dir, DEV_AUTH_BASE_URL=http://10.0.2.2:4000, GOOGLE_WEB_CLIENT_ID
+./gradlew :app:installDevDebug
 adb shell am start -n com.authservice.demo.android/.MainActivity
 ```
 
@@ -349,7 +349,7 @@ Backend connectivity: with `auth-service` running on host port 4000, the emulato
 Tests + checks:
 
 ```bash
-./gradlew :app:testDebugUnitTest             # unit tests (MockWebServer, FormState, validators)
+./gradlew :app:testDevDebugUnitTest          # unit tests (MockWebServer, FormState, validators)
 ./gradlew :app:connectedDebugAndroidTest     # instrumented Compose UI tests (needs emulator)
 ./gradlew :app:lint :app:detekt              # static analysis
 ```
@@ -363,4 +363,4 @@ End-to-end smoke (manual):
 6. Open Profile → edit name → save. Open Security → revoke other sessions.
 7. Open Playground → walk every sub-page. Confirm theme toggle works (System/Light/Dark) and dynamic color is applied on Android 12+.
 
-`AGENTS.md` mandates running `./gradlew :app:lint :app:detekt :app:testDebugUnitTest` after substantive changes (Android equivalent of demo-web's `npm run typecheck`).
+`AGENTS.md` mandates running `./gradlew :app:lint :app:detekt :app:testDevDebugUnitTest` after substantive changes (Android equivalent of demo-web's `npm run typecheck`).

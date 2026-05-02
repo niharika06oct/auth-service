@@ -36,7 +36,7 @@ describe('Email sign-up auto-bind', () => {
         const { host: company1Host, slug: company1Slug } = getHostAndSlugForCompany();
         const org = await createOrg(company1Host, company1Slug, owner.userId);
 
-        const { token } = await signUpViaEmail(
+        const { token, userId } = await signUpViaEmail(
             `new-user-${Date.now()}@example.com`,
             'SecureTestPass123!',
             company1Host,
@@ -47,6 +47,7 @@ describe('Email sign-up auto-bind', () => {
         expect(result.valid).toBe(true);
         expect(result.orgId).toBe(org.id);
         expect(result.role).toBe('member');
+        expect(result.userId).toBe(userId);
     });
 
     it('returns 403 when the sign-up host has no registered org', async () => {

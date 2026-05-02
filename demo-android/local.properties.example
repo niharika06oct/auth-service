@@ -1,9 +1,12 @@
 # Path to your Android SDK. On macOS the default is below.
 sdk.dir=/Users/<you>/Library/Android/sdk
 
-# Base URL of the running auth-service. The emulator reaches the host at 10.0.2.2.
+# Base URL of the running auth-service for dev builds. The emulator reaches the host at 10.0.2.2.
 # For a physical device, point this at the LAN IP of the machine running auth-service.
-AUTH_BASE_URL=http://10.0.2.2:4000
+DEV_AUTH_BASE_URL=http://10.0.2.2:4000
+
+# Base URL for prod builds.
+PROD_AUTH_BASE_URL=
 
 # Web client ID from the Google Cloud OAuth credentials backing your auth-service tenant.
 # Required for the Credential Manager Google Sign-In path. Leave blank to fall back

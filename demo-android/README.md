@@ -33,8 +33,11 @@ Edit `local.properties`:
 ```properties
 sdk.dir=/Users/<you>/Library/Android/sdk
 
-# Where the emulator can reach the local auth-service.
-AUTH_BASE_URL=http://10.0.2.2:4000
+# Where the dev flavor can reach the local auth-service.
+DEV_AUTH_BASE_URL=http://10.0.2.2:4000
+
+# Production API base URL, required for prod APK builds.
+PROD_AUTH_BASE_URL=
 
 # Google Sign-In (optional). Web client ID from your Google Cloud OAuth credentials.
 GOOGLE_WEB_CLIENT_ID=
@@ -48,7 +51,7 @@ Make sure `auth-service` `trustedOrigins` env includes `http://10.0.2.2:4000` wh
 ## Build & run
 
 ```bash
-./gradlew :app:installDebug
+./gradlew :app:installDevDebug
 adb shell am start -n com.authservice.demo.android/.MainActivity
 ```
 
@@ -96,15 +99,15 @@ demo-android/
 ## Useful commands
 
 ```bash
-./gradlew :app:installDebug                  # Build + install
-./gradlew :app:testDebugUnitTest             # JVM unit tests (MockWebServer + FormState)
+./gradlew :app:installDevDebug               # Build + install dev debug
+./gradlew :app:testDevDebugUnitTest          # JVM unit tests (MockWebServer + FormState)
 ./gradlew :app:connectedDebugAndroidTest     # Compose UI tests (needs running device/emulator)
 ./gradlew :app:lint                          # Android Lint
 ./gradlew :app:detekt                        # Detekt static analysis
-./gradlew :app:assembleRelease               # Release APK (unsigned by default)
+./gradlew :app:assembleProdRelease           # Production release APK (unsigned by default)
 ```
 
-`AGENTS.md` mandates running `./gradlew :app:lint :app:detekt :app:testDebugUnitTest` after substantive changes — it is the Android counterpart of `demo-web`'s `npm run typecheck`.
+`AGENTS.md` mandates running `./gradlew :app:lint :app:detekt :app:testDevDebugUnitTest` after substantive changes — it is the Android counterpart of `demo-web`'s `npm run typecheck`.
 
 ## Documentation
 

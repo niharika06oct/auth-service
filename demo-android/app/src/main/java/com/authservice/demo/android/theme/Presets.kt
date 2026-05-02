@@ -44,44 +44,62 @@ private fun gFontFamily(name: String): FontFamily = FontFamily(
 )
 
 /**
- * Build a Material 3 [Typography] using a single [FontFamily] across the scale, with optional
- * letter-spacing tuning and a heavier display weight to differentiate brand looks.
+ * Build a Material 3 [Typography] using a single [FontFamily] across the scale.
+ *
+ * Per-band knobs let each preset express its brand voice without expanding the call site:
+ * - `*TrackingEm` adds em-relative letter-spacing on display/headline (negative = tight, brand-classic for Linear/Stripe).
+ * - `*SizeScale` multiplies sizes/line-heights for display/headline (Linear is denser; Duolingo bumps headlines).
+ * - `bodyWeight` / `labelWeight` let brands like Duolingo carry weight into body and label rows.
  */
 private fun typographyFor(
     family: FontFamily,
     displayWeight: FontWeight = FontWeight.SemiBold,
     headlineWeight: FontWeight = FontWeight.SemiBold,
     titleWeight: FontWeight = FontWeight.Medium,
+    bodyWeight: FontWeight = FontWeight.Normal,
+    labelWeight: FontWeight = FontWeight.Medium,
     letterSpacingScale: Float = 1f,
+    displayTrackingEm: Float = 0f,
+    headlineTrackingEm: Float = 0f,
+    displaySizeScale: Float = 1f,
+    headlineSizeScale: Float = 1f,
 ): Typography {
     fun ts(
         weight: FontWeight,
         size: Int,
         lineHeight: Int,
         letterSpacing: Float = 0f,
-    ): TextStyle = TextStyle(
-        fontFamily = family,
-        fontWeight = weight,
-        fontSize = size.sp,
-        lineHeight = lineHeight.sp,
-        letterSpacing = (letterSpacing * letterSpacingScale).sp,
-    )
+        extraTrackingEm: Float = 0f,
+        sizeScale: Float = 1f,
+    ): TextStyle {
+        val scaledSize = (size * sizeScale).toInt().coerceAtLeast(1)
+        val scaledLineHeight = (lineHeight * sizeScale).toInt().coerceAtLeast(1)
+        val emTrackingSp = scaledSize * extraTrackingEm
+        val totalLetterSpacing = (letterSpacing * letterSpacingScale) + emTrackingSp
+        return TextStyle(
+            fontFamily = family,
+            fontWeight = weight,
+            fontSize = scaledSize.sp,
+            lineHeight = scaledLineHeight.sp,
+            letterSpacing = totalLetterSpacing.sp,
+        )
+    }
     return Typography(
-        displayLarge = ts(displayWeight, 57, 64, -0.25f),
-        displayMedium = ts(displayWeight, 45, 52),
-        displaySmall = ts(displayWeight, 36, 44),
-        headlineLarge = ts(headlineWeight, 32, 40),
-        headlineMedium = ts(headlineWeight, 28, 36),
-        headlineSmall = ts(headlineWeight, 24, 32),
+        displayLarge = ts(displayWeight, 57, 64, -0.25f, displayTrackingEm, displaySizeScale),
+        displayMedium = ts(displayWeight, 45, 52, 0f, displayTrackingEm, displaySizeScale),
+        displaySmall = ts(displayWeight, 36, 44, 0f, displayTrackingEm, displaySizeScale),
+        headlineLarge = ts(headlineWeight, 32, 40, 0f, headlineTrackingEm, headlineSizeScale),
+        headlineMedium = ts(headlineWeight, 28, 36, 0f, headlineTrackingEm, headlineSizeScale),
+        headlineSmall = ts(headlineWeight, 24, 32, 0f, headlineTrackingEm, headlineSizeScale),
         titleLarge = ts(titleWeight, 22, 28),
         titleMedium = ts(titleWeight, 16, 24, 0.15f),
         titleSmall = ts(titleWeight, 14, 20, 0.1f),
-        bodyLarge = ts(FontWeight.Normal, 16, 24, 0.5f),
-        bodyMedium = ts(FontWeight.Normal, 14, 20, 0.25f),
-        bodySmall = ts(FontWeight.Normal, 12, 16, 0.4f),
-        labelLarge = ts(FontWeight.Medium, 14, 20, 0.1f),
-        labelMedium = ts(FontWeight.Medium, 12, 16, 0.5f),
-        labelSmall = ts(FontWeight.Medium, 11, 16, 0.5f),
+        bodyLarge = ts(bodyWeight, 16, 24, 0.5f),
+        bodyMedium = ts(bodyWeight, 14, 20, 0.25f),
+        bodySmall = ts(bodyWeight, 12, 16, 0.4f),
+        labelLarge = ts(labelWeight, 14, 20, 0.1f),
+        labelMedium = ts(labelWeight, 12, 16, 0.5f),
+        labelSmall = ts(labelWeight, 11, 16, 0.5f),
     )
 }
 
@@ -106,12 +124,17 @@ private val GooglePayLight = lightColorScheme(
     onError = Color.White,
     errorContainer = Color(0xFFFAD2CF),
     onErrorContainer = Color(0xFF5A1009),
-    background = Color(0xFFFFFFFF),
+    background = Color(0xFFF8F9FA),
     onBackground = Color(0xFF202124),
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF202124),
     surfaceVariant = Color(0xFFF1F3F4),
     onSurfaceVariant = Color(0xFF5F6368),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF8F9FA),
+    surfaceContainer = Color(0xFFF1F3F4),
+    surfaceContainerHigh = Color(0xFFE8EAED),
+    surfaceContainerHighest = Color(0xFFDADCE0),
     outline = Color(0xFFDADCE0),
     outlineVariant = Color(0xFFE8EAED),
     inverseSurface = Color(0xFF303134),
@@ -137,12 +160,17 @@ private val GooglePayDark = darkColorScheme(
     onError = Color(0xFF601410),
     errorContainer = Color(0xFF8C1D18),
     onErrorContainer = Color(0xFFFAD2CF),
-    background = Color(0xFF202124),
+    background = Color(0xFF1B1C1E),
     onBackground = Color(0xFFE8EAED),
     surface = Color(0xFF202124),
     onSurface = Color(0xFFE8EAED),
     surfaceVariant = Color(0xFF303134),
     onSurfaceVariant = Color(0xFF9AA0A6),
+    surfaceContainerLowest = Color(0xFF1B1C1E),
+    surfaceContainerLow = Color(0xFF28292C),
+    surfaceContainer = Color(0xFF2D2E31),
+    surfaceContainerHigh = Color(0xFF35363A),
+    surfaceContainerHighest = Color(0xFF3F4042),
     outline = Color(0xFF5F6368),
     outlineVariant = Color(0xFF3C4043),
     inverseSurface = Color(0xFFE8EAED),
@@ -151,12 +179,14 @@ private val GooglePayDark = darkColorScheme(
     surfaceTint = Color(0xFF8AB4F8),
 )
 
+// Buttons in M3 1.3+ resolve through Shapes.large; setting it to RoundedCornerShape(50)
+// makes the GPay filled button render as a pill — its signature look.
 private val GooglePayShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    large = RoundedCornerShape(percent = 50),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 // --------------------------------------------------------------------------------------------
@@ -186,8 +216,13 @@ private val DuolingoLight = lightColorScheme(
     onSurface = Color(0xFF3C3C3C),
     surfaceVariant = Color(0xFFF7F7F7),
     onSurfaceVariant = Color(0xFF777777),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF7FBF1),
+    surfaceContainer = Color(0xFFEFF7E5),
+    surfaceContainerHigh = Color(0xFFE5F0D6),
+    surfaceContainerHighest = Color(0xFFD7E8C2),
     outline = Color(0xFFE5E5E5),
-    outlineVariant = Color(0xFFEEEEEE),
+    outlineVariant = Color(0xFFF0F0F0),
     inverseSurface = Color(0xFF2D2D2D),
     inverseOnSurface = Color(0xFFF7F7F7),
     inversePrimary = Color(0xFF89E219),
@@ -217,6 +252,11 @@ private val DuolingoDark = darkColorScheme(
     onSurface = Color(0xFFE5F4FF),
     surfaceVariant = Color(0xFF1F2A30),
     onSurfaceVariant = Color(0xFF93A1AD),
+    surfaceContainerLowest = Color(0xFF0E1619),
+    surfaceContainerLow = Color(0xFF18252B),
+    surfaceContainer = Color(0xFF1F2C32),
+    surfaceContainerHigh = Color(0xFF28363C),
+    surfaceContainerHighest = Color(0xFF324047),
     outline = Color(0xFF37464F),
     outlineVariant = Color(0xFF253239),
     inverseSurface = Color(0xFFE5F4FF),
@@ -260,8 +300,13 @@ private val LinearLight = lightColorScheme(
     onSurface = Color(0xFF101828),
     surfaceVariant = Color(0xFFF4F5F7),
     onSurfaceVariant = Color(0xFF6B7280),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFAFAFB),
+    surfaceContainer = Color(0xFFF4F5F7),
+    surfaceContainerHigh = Color(0xFFEEEFF1),
+    surfaceContainerHighest = Color(0xFFE5E7EB),
     outline = Color(0xFFE5E7EB),
-    outlineVariant = Color(0xFFEEF0F2),
+    outlineVariant = Color(0xFFEEEFF1),
     inverseSurface = Color(0xFF1F2937),
     inverseOnSurface = Color(0xFFF4F5F7),
     inversePrimary = Color(0xFF7170FF),
@@ -291,12 +336,18 @@ private val LinearDark = darkColorScheme(
     onSurface = Color(0xFFEAEAF0),
     surfaceVariant = Color(0xFF161719),
     onSurfaceVariant = Color(0xFF8B92A1),
+    surfaceContainerLowest = Color(0xFF050506),
+    surfaceContainerLow = Color(0xFF0F1011),
+    surfaceContainer = Color(0xFF161719),
+    surfaceContainerHigh = Color(0xFF1C1D20),
+    surfaceContainerHighest = Color(0xFF222428),
     outline = Color(0xFF222428),
     outlineVariant = Color(0xFF161719),
     inverseSurface = Color(0xFFEAEAF0),
     inverseOnSurface = Color(0xFF161719),
     inversePrimary = Color(0xFF5E6AD2),
-    surfaceTint = Color(0xFF7170FF),
+    // Linear's dark surfaces are inert — kill the M3 elevation overlay so cards don't bleed purple.
+    surfaceTint = Color.Transparent,
 )
 
 private val LinearShapes = Shapes(
@@ -329,14 +380,20 @@ private val StripeLight = lightColorScheme(
     errorContainer = Color(0xFFFFD9DE),
     onErrorContainer = Color(0xFF7A0E1F),
     background = Color(0xFFF6F9FC),
-    onBackground = Color(0xFF1A1F36),
+    // #0A2540 is Stripe's "ink" — deep navy that reads more brand-true than generic dark grey.
+    onBackground = Color(0xFF0A2540),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1A1F36),
+    onSurface = Color(0xFF0A2540),
     surfaceVariant = Color(0xFFEFF2F6),
     onSurfaceVariant = Color(0xFF425466),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFBFCFE),
+    surfaceContainer = Color(0xFFF0F4F9),
+    surfaceContainerHigh = Color(0xFFE6ECF3),
+    surfaceContainerHighest = Color(0xFFD8E0EA),
     outline = Color(0xFFE3E8EE),
     outlineVariant = Color(0xFFF0F3F7),
-    inverseSurface = Color(0xFF1A1F36),
+    inverseSurface = Color(0xFF0A2540),
     inverseOnSurface = Color(0xFFEFF2F6),
     inversePrimary = Color(0xFFA78BFA),
     surfaceTint = Color(0xFF635BFF),
@@ -365,6 +422,11 @@ private val StripeDark = darkColorScheme(
     onSurface = Color(0xFFE6E8F0),
     surfaceVariant = Color(0xFF1C1D3F),
     onSurfaceVariant = Color(0xFF9CA3B8),
+    surfaceContainerLowest = Color(0xFF08081A),
+    surfaceContainerLow = Color(0xFF0F0F26),
+    surfaceContainer = Color(0xFF16163A),
+    surfaceContainerHigh = Color(0xFF1E1E48),
+    surfaceContainerHighest = Color(0xFF272760),
     outline = Color(0xFF2A2C52),
     outlineVariant = Color(0xFF1C1D3F),
     inverseSurface = Color(0xFFE6E8F0),
@@ -398,8 +460,10 @@ internal object Presets {
                 // Google Fonts so the GoogleFont provider can fetch it.
                 typography = typographyFor(
                     family = gFontFamily("Roboto"),
+                    displayWeight = FontWeight.Medium,
                     headlineWeight = FontWeight.Medium,
                     titleWeight = FontWeight.Medium,
+                    displayTrackingEm = -0.01f,
                 ),
             )
             DesignPreset.Duolingo -> PresetTokens(
@@ -411,17 +475,28 @@ internal object Presets {
                     displayWeight = FontWeight.ExtraBold,
                     headlineWeight = FontWeight.ExtraBold,
                     titleWeight = FontWeight.Bold,
+                    bodyWeight = FontWeight.Medium,
+                    labelWeight = FontWeight.ExtraBold,
+                    headlineSizeScale = 1.05f,
                 ),
             )
             DesignPreset.Linear -> PresetTokens(
                 lightColors = LinearLight,
                 darkColors = LinearDark,
                 shapes = LinearShapes,
+                // Linear's signature: FontWeight(510) sits between Medium and SemiBold; Inter is
+                // served as a variable font so Compose can interpolate. Tight tracking + smaller
+                // display sizes give the dense, technical feel of the real app.
                 typography = typographyFor(
                     family = gFontFamily("Inter"),
-                    headlineWeight = FontWeight.SemiBold,
+                    displayWeight = FontWeight(510),
+                    headlineWeight = FontWeight(510),
                     titleWeight = FontWeight.Medium,
                     letterSpacingScale = 0.5f,
+                    displayTrackingEm = -0.022f,
+                    headlineTrackingEm = -0.014f,
+                    displaySizeScale = 0.78f,
+                    headlineSizeScale = 0.88f,
                 ),
             )
             DesignPreset.Stripe -> PresetTokens(
@@ -432,6 +507,8 @@ internal object Presets {
                     family = gFontFamily("Inter"),
                     displayWeight = FontWeight.Bold,
                     headlineWeight = FontWeight.SemiBold,
+                    displayTrackingEm = -0.02f,
+                    headlineTrackingEm = -0.01f,
                 ),
             )
         }
