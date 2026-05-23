@@ -15,7 +15,15 @@
         "test:unit:coverage": "vitest run --config vitest.unit.config.ts --coverage",
         "test:integration": "vitest run --config vitest.integration.config.ts",
         "test:integration:coverage": "vitest run --config vitest.integration.config.ts --coverage",
-        "migrate": "npx auth@latest migrate --config better-auth.config.ts"
+        "migrate": "pnpm exec auth migrate --config better-auth.config.ts"
+    },
+    "pnpm": {
+        "onlyBuiltDependencies": [
+            "esbuild",
+            "cpu-features",
+            "protobufjs",
+            "ssh2"
+        ]
     },
     "dependencies": {
         "@hono/node-server": "1.19.3",
@@ -25,6 +33,7 @@
         "zod": "4.3.6"
     },
     "devDependencies": {
+        "auth": "1.6.2",
         "@biomejs/biome": "2.4.11",
         "@testcontainers/postgresql": "11.14.0",
         "@types/node": "22.15.2",
